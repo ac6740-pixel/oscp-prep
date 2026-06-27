@@ -1,0 +1,13 @@
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configs d'éditeurs
+.vscode/
+.obsidian/
+
+# Fichiers temporaires
+*.tmp
+*~
+*.bak
