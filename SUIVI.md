@@ -23,7 +23,7 @@
 |---|---|---|---|
 | Intro (offensive / defensive security) | fait | 2026-06-26 | Offensive + Defensive Security Intro (théorie ET pratique 4 phases) faites |
 | Search Skills | fait | 2026-06-28 | Room de la Section 1 « Start Your Cyber Security Journey » terminée |
-| Linux Fundamentals Part 1 | en cours | 2026-06-28 | Arrêtée à mi-parcours (contretemps). Vu : echo, whoami, pwd, ls, cd, cat. Reste : find/grep + opérateurs |
+| Linux Fundamentals Part 1 | en cours | 2026-06-28 | Arrêtée à mi-parcours (25 min, contretemps). Vu : echo, whoami, pwd, ls, cd, cat. Reste : find/grep + opérateurs |
 | Linux Fundamentals Part 2-3 | a faire | | |
 | Windows Fundamentals 1-2-3 | a faire | | |
 | Networking (concepts, essentials, sécurité) | a faire | | |
@@ -44,7 +44,7 @@
 
 | Semaine | Cible | Fait | Ce qui a été fait / blocages |
 |---|---|---|---|
-| S1 (à partir du 26 juin 2026) | 11h | ~1,6h (+ Linux Part 1 en cours) | Intros + Search Skills (20 min) + Linux Fundamentals Part 1 entamée (1re moitié : commandes de base). Temps Linux à confirmer pour le compteur |
+| S1 (à partir du 26 juin 2026) | 11h | ~2h | Intros + Search Skills (20 min) + Linux Fundamentals Part 1, 1re moitié (25 min). Reste la 2e moitié de Part 1 |
 
 ---
 
