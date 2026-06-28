@@ -77,6 +77,29 @@ gobuster dir -u http://10.10.10.10 -w /usr/share/wordlists/dirb/common.txt
 
 ---
 
+### Commandes Linux de base (Linux Fundamentals Part 1)
+
+> Les commandes pour se repérer et lire dans un système Linux depuis le terminal.
+> Rappel de lecture : une commande se lit `commande [options] [cible]`.
+
+| Commande | Ce qu'elle fait | Exemples utiles |
+|---|---|---|
+| `echo` | Affiche le texte qu'on lui donne | `echo Bonjour` affiche `Bonjour` |
+| `whoami` | Affiche le nom de l'utilisateur connecté | `whoami` |
+| `pwd` | *Print Working Directory* : affiche le dossier où tu te trouves | `pwd` donne par ex. `/home/user` |
+| `ls` | Liste le contenu (fichiers et dossiers) du dossier | `ls` ; `ls -l` (détails) ; `ls -a` (montre les fichiers cachés) |
+| `cd` | *Change Directory* : se déplacer d'un dossier à un autre | `cd Documents` ; `cd ..` (remonte) ; `cd ~` (dossier perso) ; `cd /` (racine) |
+| `cat` | Affiche le contenu d'un fichier texte | `cat notes.txt` |
+
+**À retenir :**
+- **Terminal / shell :** l'interface en texte où tu tapes des commandes. Le shell (souvent Bash) est le programme qui les interprète. Pas de magie, juste une conversation avec la machine.
+- **Chemin absolu vs relatif :** un chemin qui commence par `/` part de la racine (ex : `/home/user/notes.txt`, c'est l'adresse complète). Sinon, il part d'où tu es (ex : `notes.txt`).
+- `ls -a` révèle les fichiers cachés (nom qui commence par un `.`). Réflexe utile en pentest pour ne rien rater.
+
+> À compléter à la reprise (2e moitié de Part 1) : recherche de fichiers (`find`, `grep`) et opérateurs du shell (`&&`, `>`, `>>`).
+
+---
+
 ## 4. Glossaire (concepts & définitions)
 
 > Mes définitions, avec mes mots.

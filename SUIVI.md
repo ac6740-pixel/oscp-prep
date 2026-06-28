@@ -8,7 +8,7 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] Enchaîner sur la room SUIVANTE dans l'ordre du path Cyber Security 101 (juste après Defensive Security Intro). Suivre l'ordre du path, pas la recherche.
+- [ ] **Reprendre Linux Fundamentals Part 1** là où tu t'es arrêté (2e moitié de la room : recherche de fichiers `find`/`grep` et opérateurs du shell).
 - [ ] Remplir le GRIMOIRE.md au fil des nouvelles commandes / concepts
 
 > Cette section indique TOUJOURS la prochaine chose concrète à faire. On la met à jour ensemble en fin de session.
@@ -22,7 +22,9 @@
 | Module / Room | Statut | Date | Notes |
 |---|---|---|---|
 | Intro (offensive / defensive security) | fait | 2026-06-26 | Offensive + Defensive Security Intro (théorie ET pratique 4 phases) faites |
-| Linux Fundamentals 1-2-3 | a faire | | |
+| Search Skills | fait | 2026-06-28 | Room de la Section 1 « Start Your Cyber Security Journey » terminée |
+| Linux Fundamentals Part 1 | en cours | 2026-06-28 | Arrêtée à mi-parcours (contretemps). Vu : echo, whoami, pwd, ls, cd, cat. Reste : find/grep + opérateurs |
+| Linux Fundamentals Part 2-3 | a faire | | |
 | Windows Fundamentals 1-2-3 | a faire | | |
 | Networking (concepts, essentials, sécurité) | a faire | | |
 | Cryptography (bases, hashing, John) | a faire | | |
@@ -42,7 +44,7 @@
 
 | Semaine | Cible | Fait | Ce qui a été fait / blocages |
 |---|---|---|---|
-| S1 (à partir du 26 juin 2026) | 11h | ~1,3h | Offensive Security Intro + les 2 Defensive Security Intro (théorie + pratique). Section "Start Your Cyber Security Journey" quasi bouclée |
+| S1 (à partir du 26 juin 2026) | 11h | ~1,6h (+ Linux Part 1 en cours) | Intros + Search Skills (20 min) + Linux Fundamentals Part 1 entamée (1re moitié : commandes de base). Temps Linux à confirmer pour le compteur |
 
 ---
 
