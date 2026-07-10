@@ -311,6 +311,31 @@ Outil : `lusrmgr.msc` (Local Users and Groups) pour gérer les comptes locaux. A
 
 **Délégation :** un admin peut déléguer un droit précis (ex : autoriser `phillip` à réinitialiser le mot de passe de `sophie`) sans donner les pleins pouvoirs. C'est exactement l'exercice que tu as fait.
 
+**Authentification dans le domaine (Kerberos et NTLM) :**
+
+C'est la partie la plus importante côté sécurité. Deux protocoles :
+
+- **Kerberos** (le protocole moderne, utilisé par défaut) : fonctionne avec des **tickets** pour prouver ton identité sans renvoyer ton mot de passe à chaque fois.
+  - **KDC (Key Distribution Center)** : le service, situé sur le DC, qui distribue les tickets.
+  - **TGT (Ticket Granting Ticket)** : le "ticket maître". À la connexion, le DC te le remet après avoir vérifié ton mot de passe. Il prouve que tu es authentifié.
+  - **TGS (Ticket Granting Service / Service Ticket)** : pour accéder à un service précis (partage de fichiers, serveur), tu présentes ton TGT au KDC, qui te délivre un TGS pour CE service.
+  - Image mentale : le **TGT** = ta carte d'accès validée à l'entrée du bâtiment ; le **TGS** = le badge qui ouvre une salle précise.
+- **NTLM (NT LAN Manager)** : l'ancien protocole (challenge-réponse basé sur le hash du mot de passe). Moins sûr, mais encore présent pour la compatibilité.
+
+> **En cyber (ultra important pour l'OSCP) :** Kerberos et ses tickets sont au cœur des attaques AD les plus connues :
+> - **Kerberoasting** : réclamer des TGS de comptes de service, puis cracker leur mot de passe hors ligne.
+> - **Pass-the-Ticket** : voler un TGT/TGS pour usurper une identité.
+> - **Golden Ticket** : forger un TGT avec la clé du compte `krbtgt` = contrôle total du domaine.
+> Côté NTLM : **Pass-the-Hash** (rejouer le hash sans connaître le mot de passe). Tu approfondiras tout ça en Phase 2/3.
+
+**Arbres, forêts et relations d'approbation (Trees, Forests, Trusts) :**
+
+- **Arbre (Tree)** : plusieurs domaines qui partagent le même nom de base (ex : `thm.local`, `sales.thm.local`).
+- **Forêt (Forest)** : un regroupement de plusieurs arbres. Le plus haut niveau d'organisation d'un AD.
+- **Relation d'approbation (Trust)** : un lien entre deux domaines qui permet aux utilisateurs de l'un d'accéder aux ressources de l'autre. Uni- ou bidirectionnel.
+
+> En cyber : les trusts entre domaines sont exploités pour se déplacer d'un domaine à l'autre, souvent pour remonter vers le domaine racine de la forêt (le contrôle ultime).
+
 > **En cyber (crucial pour l'OSCP) :** l'Active Directory est LA cible n°1 en entreprise. Compromettre le **Contrôleur de domaine (DC)**, c'est prendre le contrôle de tout le réseau, le jackpot. Une grande partie du pentest interne et de l'OSCP tourne autour de l'AD : énumérer les utilisateurs et groupes, abuser des GPO, élever ses privilèges dans le domaine, se déplacer de machine en machine (mouvement latéral). Le format `DOMAINE\user`, les OU, les groupes, la délégation : tout ce que tu viens de voir est le socle de l'attaque d'un AD.
 
 ---
@@ -353,6 +378,13 @@ Outil : `lusrmgr.msc` (Local Users and Groups) pour gérer les comptes locaux. A
 - **OU (Organizational Unit)** : conteneur pour organiser les objets d'un domaine.
 - **GPO (Group Policy Object)** : règles appliquées automatiquement aux objets d'un domaine.
 - **Mouvement latéral (lateral movement)** : se déplacer d'une machine compromise à une autre dans un réseau.
+- **Kerberos** : le protocole d'authentification par tickets d'un domaine AD (utilisé par défaut).
+- **KDC (Key Distribution Center)** : le service du DC qui distribue les tickets Kerberos.
+- **TGT (Ticket Granting Ticket)** : le ticket maître remis à la connexion, qui prouve qu'on est authentifié.
+- **TGS (Ticket Granting Service / Service Ticket)** : le ticket qui donne accès à un service précis, obtenu en présentant son TGT.
+- **NTLM** : ancien protocole d'authentification Windows (basé sur le hash du mot de passe), moins sûr que Kerberos.
+- **Forêt (Forest)** : le plus haut niveau d'organisation AD, un regroupement d'arbres de domaines.
+- **Trust (relation d'approbation)** : lien qui permet à un domaine d'accéder aux ressources d'un autre.
 
 ---
 
