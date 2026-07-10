@@ -21,7 +21,7 @@
 
 1. Méthodologie (workflow d'un test d'intrusion)
 2. Outils
-3. Commandes par outil
+3. Commandes et systèmes (Linux, Windows, Active Directory)
 4. Glossaire (concepts & définitions)
 5. Techniques par thème
 6. Astuces, pièges, à retenir
@@ -200,6 +200,119 @@ Le **pipe** `|` envoie la sortie d'une commande dans une autre : `cat access.log
 | `/tmp` | Fichiers temporaires (souvent inscriptible par tous, utile en pentest) |
 | `/var/log` | Les journaux (logs) du système |
 
+### Windows (Windows Fundamentals 1-2-3)
+
+**Le bureau (GUI) et ses éléments :**
+
+| Élément | Rôle |
+|---|---|
+| Desktop | Le bureau, l'écran d'accueil |
+| Taskbar (barre des tâches) | La barre du bas, avec les programmes ouverts/épinglés |
+| Start Menu (menu Démarrer) | Le bouton Windows, accès aux programmes et paramètres |
+| Search Box (Cortana) | La barre de recherche |
+| Task View | Vue de toutes les fenêtres et des bureaux virtuels |
+| Notification Area (System Tray) | Zone en bas à droite : horloge, réseau, son |
+| Action Center | Le centre de notifications (la bulle tout à droite) |
+
+**Système de fichiers et dossiers clés :**
+
+| Élément | Rôle |
+|---|---|
+| NTFS | Le système de fichiers moderne de Windows (gère permissions, chiffrement, journalisation) |
+| `C:\Windows\System32` | Le cœur du système : exécutables et DLL critiques de Windows |
+| `C:\Users` | Les dossiers personnels des utilisateurs |
+| `C:\Program Files` | Les logiciels installés |
+
+> En cyber : NTFS gère les permissions (onglet "Security" des propriétés d'un fichier). `System32` est une planque classique de malwares.
+
+**Comptes utilisateurs :**
+
+| Compte | Rôle |
+|---|---|
+| Administrator | Compte admin intégré, tout-puissant |
+| Guest | Compte invité, désactivé par défaut (bonne pratique) |
+| DefaultAccount / WDAGUtilityAccount | Comptes système intégrés |
+| Compte standard | Utilisateur normal, droits limités |
+
+Outil : `lusrmgr.msc` (Local Users and Groups) pour gérer les comptes locaux. Astuce : le mot de passe d'un compte est parfois caché dans sa **Description**.
+
+**Outils système à connaître** (à taper dans Exécuter `Win + R`, ou la recherche) :
+
+| Commande | Ce que ça ouvre |
+|---|---|
+| `cmd` | Invite de commandes (Command Prompt) |
+| `powershell` | PowerShell (shell bien plus puissant) |
+| `lusrmgr.msc` | Utilisateurs et groupes locaux |
+| `services.msc` | Les services Windows (démarrer/arrêter) |
+| `msconfig` | Configuration système (démarrage, services) |
+| `msinfo32` | Informations système |
+| `regedit` | Éditeur du Registre |
+| `resmon` | Moniteur de ressources |
+| `taskmgr` | Gestionnaire des tâches (processus, perf) |
+| `control` | Panneau de configuration |
+| `compmgmt.msc` | Gestion de l'ordinateur |
+
+> En cyber : le **Registre** (`regedit`) est une mine d'or et une planque de persistance (clés de démarrage automatique). `services.msc` et `taskmgr` servent à repérer un service/processus malveillant. `msconfig` montre ce qui se lance au démarrage.
+
+**Sécurité Windows :**
+
+| Élément | Rôle |
+|---|---|
+| Windows Defender | L'antivirus intégré |
+| Windows Firewall | Le pare-feu (filtre le trafic réseau) |
+| BitLocker | Chiffrement du disque |
+| Windows Update | Les mises à jour de sécurité |
+| UAC | Contrôle de compte (autorisation admin avant un changement système) |
+
+**Commandes cmd de base (l'équivalent Windows du terminal Linux) :**
+
+| Windows (cmd) | Équivalent Linux | Rôle |
+|---|---|---|
+| `dir` | `ls` | Lister le contenu d'un dossier |
+| `cd` | `cd` | Changer de dossier |
+| `type` | `cat` | Afficher le contenu d'un fichier |
+| `cls` | `clear` | Nettoyer l'écran |
+| `ipconfig` | `ip a` | Configuration réseau |
+| `whoami` | `whoami` | Utilisateur courant |
+| `net user` | (gestion users) | Lister/gérer les comptes |
+| `systeminfo` | `uname -a` | Infos sur le système |
+
+> En cyber : `whoami /priv`, `net user`, `ipconfig /all`, `systeminfo` sont les commandes d'énumération de base sur une cible Windows.
+
+### Active Directory (AD Basics)
+
+**Concepts fondamentaux :**
+
+| Terme | Définition |
+|---|---|
+| Active Directory (AD) | L'annuaire qui centralise la gestion des utilisateurs, ordinateurs et ressources d'un réseau Windows d'entreprise |
+| Domaine (Domain) | Un regroupement logique d'objets (utilisateurs, machines) gérés ensemble. Ex : le domaine `THM` |
+| Contrôleur de domaine (Domain Controller, DC) | Le serveur qui héberge l'AD et authentifie tout le monde. Le cerveau du domaine |
+| AD DS (AD Domain Services) | Le rôle Windows qui fait tourner l'Active Directory |
+
+**Objets de l'AD :**
+
+| Objet | Rôle |
+|---|---|
+| Utilisateurs (Users) | Les comptes des personnes (ex : `THM\phillip`) |
+| Ordinateurs (Computers) | Les machines jointes au domaine |
+| Groupes (Groups) | Regroupent des utilisateurs pour donner des droits en bloc |
+| Unités d'organisation (OU) | Des "dossiers" pour organiser et gérer les objets (par service, par site) |
+| GPO (Group Policy Object) | Stratégies de groupe : règles appliquées automatiquement (mots de passe, restrictions, config) |
+
+**Compte de domaine vs compte local :**
+- Compte **local** : existe sur UNE seule machine (ex : l'Administrator local).
+- Compte de **domaine** : géré par l'AD, utilisable sur toutes les machines du domaine.
+- Format de connexion : `DOMAINE\utilisateur` (ex : `THM\phillip`) pour préciser un compte du domaine.
+
+**Types de groupes :**
+- **Groupes de sécurité** : donnent des permissions et des accès.
+- **Groupes de distribution** : servent aux listes de diffusion (email), pas aux permissions.
+
+**Délégation :** un admin peut déléguer un droit précis (ex : autoriser `phillip` à réinitialiser le mot de passe de `sophie`) sans donner les pleins pouvoirs. C'est exactement l'exercice que tu as fait.
+
+> **En cyber (crucial pour l'OSCP) :** l'Active Directory est LA cible n°1 en entreprise. Compromettre le **Contrôleur de domaine (DC)**, c'est prendre le contrôle de tout le réseau, le jackpot. Une grande partie du pentest interne et de l'OSCP tourne autour de l'AD : énumérer les utilisateurs et groupes, abuser des GPO, élever ses privilèges dans le domaine, se déplacer de machine en machine (mouvement latéral). Le format `DOMAINE\user`, les OU, les groupes, la délégation : tout ce que tu viens de voir est le socle de l'attaque d'un AD.
+
 ---
 
 ## 4. Glossaire (concepts & définitions)
@@ -230,6 +343,16 @@ Le **pipe** `|` envoie la sortie d'une commande dans une autre : `cat access.log
 - **Permissions (droits)** : qui peut lire (r), écrire (w), exécuter (x) un fichier.
 - **SUID** : permission spéciale qui fait qu'un fichier s'exécute avec les droits de son propriétaire (souvent root). Piste classique de privesc.
 - **cron / tâche planifiée** : mécanisme qui exécute des commandes automatiquement à intervalle régulier.
+- **UAC (User Account Control)** : mécanisme Windows qui exige une autorisation admin avant qu'un programme modifie le système. Icône bouclier = élévation requise.
+- **NTFS** : le système de fichiers de Windows, qui gère les permissions et le chiffrement.
+- **Registre (Registry)** : la base de données centrale de la configuration de Windows (éditée avec `regedit`).
+- **RDP (Remote Desktop Protocol)** : protocole pour se connecter au bureau d'une machine Windows à distance (port 3389). Le cousin Windows du SSH.
+- **Active Directory (AD)** : annuaire central qui gère utilisateurs, machines et droits dans un réseau Windows d'entreprise.
+- **Contrôleur de domaine (DC)** : le serveur qui héberge l'AD et authentifie le domaine. Cible n°1 d'un pentest interne.
+- **Domaine (Domain)** : regroupement logique de machines et de comptes gérés ensemble (ex : THM).
+- **OU (Organizational Unit)** : conteneur pour organiser les objets d'un domaine.
+- **GPO (Group Policy Object)** : règles appliquées automatiquement aux objets d'un domaine.
+- **Mouvement latéral (lateral movement)** : se déplacer d'une machine compromise à une autre dans un réseau.
 
 ---
 
