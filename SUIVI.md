@@ -8,7 +8,7 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Networking / Réseau** : la suite des fondamentaux dans ton path (concepts réseau, TCP/IP). Suis l'ordre de ton path.
+- [ ] **Terminer le module Command Line** (module 4 du path) : les rooms restantes après Windows Command Line (PowerShell, shells Linux...). Ensuite seulement : Networking.
 - [ ] Continuer à nourrir le GRIMOIRE.md à chaque nouvelle commande / concept
 
 > Cette section indique TOUJOURS la prochaine chose concrète à faire. On la met à jour ensemble en fin de session.
@@ -26,7 +26,8 @@
 | Linux Fundamentals Part 1-2-3 | fait | 2026-07-01 | Navigation, find/grep, opérateurs, processus, services |
 | Windows Fundamentals Part 1-2-3 | fait | 2026-07-09 | GUI, NTFS, System32, comptes, UAC, outils système, cmd |
 | Active Directory Basics | fait | 2026-07-09 | Domaine, DC, OU, groupes, GPO, comptes de domaine, délégation, RDP |
-| Networking (concepts, essentials, sécurité) | a faire | | Prochaine étape |
+| Command Line (module 4 : Windows CMD, PowerShell, shells Linux) | en cours | 2026-07-12 | Windows Command Line entamé (systeminfo, ver, driverquery). **Prochaine étape** |
+| Networking (concepts, essentials, sécurité) | a faire | | |
 | Cryptography (bases, hashing, John) | a faire | | |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
