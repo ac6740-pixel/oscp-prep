@@ -100,6 +100,51 @@ gobuster dir -u http://10.10.10.10 -w /usr/share/wordlists/dirb/common.txt
 
 ---
 
+### Windows : système, ligne de commande et Active Directory (exploré le 28/06)
+
+**Commandes système et invite de commande (cmd) :**
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `compmgmt.msc` | Ouvre la Gestion de l'ordinateur (Computer Management) |
+| `msconfig` | Ouvre la Configuration système. L'onglet **Outils** liste des commandes système avec leur chemin complet |
+| `systeminfo` | Affiche les infos système : nom d'hôte, OS, build, fabricant, RAM... |
+| `ver` | Affiche la version complète de Windows (Majeur.Mineur.Build.**Révision**). C'est `ver` qui donne la révision, pas `systeminfo` |
+| `ipconfig /all` | Affiche la config réseau **détaillée** (toutes interfaces, DNS, DHCP, adresse MAC) |
+| `driverquery` | Liste les pilotes installés |
+| `<commande> /?` | Affiche l'aide et les options d'une commande. Réflexe universel Windows (équivalent de `--help` / `man`) |
+| `help` | Liste / aide des commandes de l'invite |
+| `cls` | Efface l'écran de l'invite de commande |
+
+**Active Directory (via PowerShell) :**
+
+- Réinitialiser le mot de passe d'un utilisateur :
+```
+Set-ADAccountPassword <user> -Reset -NewPassword (Read-Host -AsSecureString -Prompt 'New Password')
+```
+- **Délégation de contrôle** (Delegate Control) : donner à un utilisateur des droits précis sur une OU (ex : autoriser Phillip à reset les mots de passe de l'OU Sales). Clic droit sur l'OU puis Delegate Control.
+- **Piège classique :** les droits d'un utilisateur sont chargés à l'**ouverture de session**. Si tu délègues un droit pendant qu'il est connecté, il doit se **déconnecter/reconnecter** pour en profiter, sinon `Access is denied`.
+- **Politique de complexité :** AD refuse les mots de passe faibles (`ADPasswordComplexityException`). Il faut de la longueur + 3 catégories parmi majuscule/minuscule/chiffre/spécial, et surtout pas le nom du compte dedans.
+
+**Lire une erreur PowerShell (champ `CategoryInfo`) :**
+
+| Ce que tu vois | Ce que ça veut dire |
+|---|---|
+| `InvalidArgument` / `ParameterBindingException` | Erreur de **syntaxe** : commande mal formée |
+| `PermissionDenied` / `UnauthorizedAccessException` / `Access is denied` | Problème de **droits** : pas la permission |
+| `InvalidData` / `ADPasswordComplexityException` | La **donnée** fournie viole une règle (ici, mot de passe trop faible) |
+
+> Savoir lire le type d'erreur, c'est savoir où chercher. Une erreur de syntaxe ne se règle pas comme une erreur de droits.
+
+**Sécurité (BitLocker / TPM) :**
+- **BitLocker** : chiffrement du disque dur.
+- **TPM** : puce qui stocke la clé de chiffrement en sécurité et la fournit au démarrage.
+- Sans TPM 1.2+ : la **startup key** (clé de démarrage) est stockée sur un **lecteur USB amovible**.
+
+**Astuce transverse :** `Ctrl+F` dans le navigateur pour retrouver un mot dans le texte d'une room.
+
+---
+
 ## 4. Glossaire (concepts & définitions)
 
 > Mes définitions, avec mes mots.

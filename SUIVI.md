@@ -60,4 +60,5 @@
 
 | Date | Note |
 |---|---|
+| 2026-06-28 | Setup Git multi-machines (dépôt cloné sur le PC du boulot). Exploration hors-ordre de plusieurs rooms avancées (Windows Fundamentals, Active Directory, Windows Command Line), aucune terminée. Décision : stop au picorage, reprise du path DANS L'ORDRE à partir de Linux Fundamentals Part 1 (2e moitié). |
 | 2026-06-26 | Engagement pris : OSCP en 12 mois, rythme cible 11-12h/sem. Roadmap reconstruite en 4 phases. |
