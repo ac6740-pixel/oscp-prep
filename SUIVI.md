@@ -8,8 +8,8 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Reprendre Linux Fundamentals Part 1** là où tu t'es arrêté (2e moitié de la room : recherche de fichiers `find`/`grep` et opérateurs du shell).
-- [ ] Remplir le GRIMOIRE.md au fil des nouvelles commandes / concepts
+- [ ] **Networking / Réseau** : la suite des fondamentaux dans ton path (concepts réseau, TCP/IP). Suis l'ordre de ton path.
+- [ ] Continuer à nourrir le GRIMOIRE.md à chaque nouvelle commande / concept
 
 > Cette section indique TOUJOURS la prochaine chose concrète à faire. On la met à jour ensemble en fin de session.
 
@@ -17,19 +17,18 @@
 
 ## Phase en cours : Phase 0 - Fondations (Cyber Security 101)
 
-**Cible : Mois 1-2 (juillet-août 2026) | Jalon : SEC1 | Statut : non démarré**
+**Cible : Mois 1-2 | Jalon : SEC1 | Statut : en cours**
 
 | Module / Room | Statut | Date | Notes |
 |---|---|---|---|
-| Intro (offensive / defensive security) | fait | 2026-06-26 | Offensive + Defensive Security Intro (théorie ET pratique 4 phases) faites |
-| Search Skills | fait | 2026-06-28 | Room de la Section 1 « Start Your Cyber Security Journey » terminée |
-| Linux Fundamentals Part 1 | en cours | 2026-06-28 | Arrêtée à mi-parcours (25 min, contretemps). Vu : echo, whoami, pwd, ls, cd, cat. Reste : find/grep + opérateurs |
-| Linux Fundamentals Part 2-3 | a faire | | |
-| Windows Fundamentals 1-2-3 | a faire | | |
-| Networking (concepts, essentials, sécurité) | a faire | | |
+| Intro (offensive / defensive security) | fait | fin juin 2026 | Offensive + Defensive Security Intro (théorie + pratique) |
+| Search Skills | fait | fin juin 2026 | Recherche efficace d'informations |
+| Linux Fundamentals Part 1-2-3 | fait | 2026-07-01 | Navigation, find/grep, opérateurs, processus, services |
+| Windows Fundamentals Part 1-2-3 | fait | 2026-07-09 | GUI, NTFS, System32, comptes, UAC, outils système, cmd |
+| Active Directory Basics | fait | 2026-07-09 | Domaine, DC, OU, groupes, GPO, comptes de domaine, délégation, RDP |
+| Networking (concepts, essentials, sécurité) | a faire | | Prochaine étape |
 | Cryptography (bases, hashing, John) | a faire | | |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
-| Ligne de commande (Bash, PowerShell) | a faire | | |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
 | **Examen SEC1** | a faire | | Jalon de fin de Phase 0 |
 
@@ -44,7 +43,8 @@
 
 | Semaine | Cible | Fait | Ce qui a été fait / blocages |
 |---|---|---|---|
-| S1 (à partir du 26 juin 2026) | 11h | ~2h | Intros + Search Skills (20 min) + Linux Fundamentals Part 1, 1re moitié (25 min). Reste la 2e moitié de Part 1 |
+| S1 (fin juin - début juil. 2026) | 11h | ~4,5h | Intros + Search Skills + Linux Fundamentals 1-3 |
+| S2 (6 au 12 juil. 2026) | 11h | ~12h | Module Windows and AD Fundamentals (Windows Fund 1-2-3 + AD Basics). Module très dur, nombreuses galères RDP. Cible atteinte |
 
 ---
 
@@ -52,7 +52,18 @@
 
 > On remplit au fur et à mesure. Voir la liste grandir, ça motive.
 
-- (rien encore)
+- Distinguer sécurité offensive / défensive, red team / blue team
+- Rechercher efficacement de l'information (Search Skills)
+- Naviguer et lire dans un système Linux en ligne de commande
+- Chercher des fichiers (`find`) et du texte (`grep`), redirections et opérateurs du shell
+- Manipuler et transférer des fichiers (wget, scp, python3 -m http.server), se connecter en SSH
+- Observer et gérer les processus Linux (ps, top, kill)
+- Administrer un système Windows (comptes, services, registre, outils .msc, cmd)
+- Comprendre l'UAC et les permissions Windows (NTFS)
+- Se connecter en RDP à une machine Windows (Remmina, xfreerdp)
+- Comprendre les fondamentaux d'Active Directory (domaine, DC, OU, groupes, GPO, délégation)
+- Distinguer comptes de domaine et comptes locaux (DOMAINE\user)
+- Diagnostiquer une connexion réseau (nmap sur le port) avant de blâmer les identifiants
 
 ---
 
@@ -60,5 +71,8 @@
 
 | Date | Note |
 |---|---|
-| 2026-06-28 | Setup Git multi-machines (dépôt cloné sur le PC du boulot). Exploration hors-ordre de plusieurs rooms avancées (Windows Fundamentals, Active Directory, Windows Command Line), aucune terminée. Décision : stop au picorage, reprise du path DANS L'ORDRE à partir de Linux Fundamentals Part 1 (2e moitié). |
-| 2026-06-26 | Engagement pris : OSCP en 12 mois, rythme cible 11-12h/sem. Roadmap reconstruite en 4 phases. |
+| 2026-07-12 | Installation de l'assistant Jarvis (Yanfil) sur le PC du boulot + clonage du dépôt oscp-prep. Révision de rooms Windows/AD déjà validées. Synchronisation des deux machines refusionnée (merge). |
+| 2026-07-09 | Module Windows and AD Fundamentals terminé (Windows Fund 1-2-3 + AD Basics), ~10-15h. Module très dur, galères RDP surmontées. Grimoire enrichi (sections Windows + Active Directory). |
+| 2026-07-01 | Linux Fundamentals 1-3 terminés. Grimoire enrichi (Linux + angle cyber + méthodes de flags). |
+| fin juin 2026 | Système de sync GitHub privé en place (oscp-prep), travail sur 2 machines. |
+| fin juin 2026 | Engagement pris : OSCP en 12 mois, rythme cible 11-12h/sem. Roadmap en 4 phases. |
