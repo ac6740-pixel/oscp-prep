@@ -390,6 +390,8 @@ Set-ADAccountPassword <user> -Reset -NewPassword (Read-Host -AsSecureString -Pro
 | `tree` | Afficher l'arborescence des dossiers |
 | `hostname` | Nom de la machine |
 | `ping` | Tester si une machine répond sur le réseau |
+| `tracert` | Voir le chemin (les routeurs traversés) jusqu'à une cible |
+| `nslookup` | Interroger le DNS (résoudre un nom de domaine en IP) |
 | `netstat -ano` | Connexions réseau actives et ports en écoute (avec le PID) |
 | `tasklist` | Liste les processus (équivalent de `ps`) |
 | `taskkill /PID <pid> /F` | Tuer un processus par son PID |
@@ -435,6 +437,15 @@ PowerShell manipule des **objets** (pas juste du texte) et ses commandes suivent
 | Rendre un script exécutable | `chmod +x script.sh` puis `./script.sh` |
 | Première ligne d'un script bash | `#!/bin/bash` |
 
+**Types de shells Linux :** le shell est le programme qui interprète tes commandes. Les principaux : **bash** (le plus répandu), **sh** (le shell de base, minimaliste), **zsh** (moderne, très configurable), **fish**, **csh/tcsh**. Pour voir lequel tu utilises : `echo $SHELL`.
+
+**Exemple de script (Hello World) :**
+```
+#!/bin/bash
+echo 'Hello World'
+```
+On l'enregistre (ex : `hello.sh`), on le rend exécutable (`chmod +x hello.sh`), puis on le lance (`./hello.sh`). Un script, c'est simplement une suite de commandes exécutées automatiquement.
+
 ---
 
 ### Networking / Réseau (module 5)
@@ -467,6 +478,10 @@ PowerShell manipule des **objets** (pas juste du texte) et ses commandes suivent
 - **TCP** : fiable, avec connexion (poignée de main en 3 temps), garantit l'ordre et la livraison. Web, email, fichiers.
 - **UDP** : rapide, sans connexion, sans garantie. Streaming, voix, DNS, jeux.
 
+**Encapsulation :** quand une donnée descend les couches OSI, chaque couche lui ajoute son propre en-tête (header). L'application produit la donnée, TCP/UDP ajoute l'en-tête transport (les ports), IP ajoute l'en-tête réseau (les adresses IP), la couche liaison ajoute l'en-tête Ethernet (les adresses MAC). À l'arrivée, le processus inverse (décapsulation) retire les en-têtes un par un. Image : des enveloppes emboîtées les unes dans les autres.
+
+**Telnet :** vieux protocole (port 23) pour se connecter à une machine à distance, mais **en clair** (non chiffré). À proscrire, remplacé par SSH. En pentest, un port 23 ouvert est une aubaine : les identifiants qui transitent peuvent être capturés (sniffés).
+
 **Protocoles cœur et leurs ports (Core Protocols) :**
 
 | Protocole | Port | Rôle |
@@ -482,6 +497,8 @@ PowerShell manipule des **objets** (pas juste du texte) et ses commandes suivent
 | SMB | 445 | Partage de fichiers Windows |
 | RDP | 3389 | Bureau à distance Windows |
 
+**WHOIS :** un service pour interroger les informations d'enregistrement d'un nom de domaine (propriétaire, dates de création/expiration, serveurs DNS). En reconnaissance, `whois cible.com` révèle des infos utiles sur une cible avant même de l'attaquer.
+
 **Protocoles sécurisés (Secure Protocols)** : la version chiffrée des précédents, grâce à **TLS/SSL**.
 
 | Protocole | Port | Version sécurisée de |
@@ -494,10 +511,14 @@ PowerShell manipule des **objets** (pas juste du texte) et ses commandes suivent
 
 > **TLS/SSL** : le protocole qui chiffre la communication (le "S" de HTTPS). Il assure la confidentialité (personne ne lit) et l'authenticité (le serveur est bien celui qu'il prétend, via un certificat).
 
+**VPN (Virtual Private Network) :** crée un **tunnel chiffré** entre ta machine et un réseau distant, comme si tu y étais physiquement connecté. `PPTP` est un ancien protocole VPN (aujourd'hui peu sûr). En cyber : c'est exactement ce que fait le VPN OpenVPN de TryHackMe pour te placer sur le réseau des machines cibles.
+
 **Autres briques (Networking Essentials) :**
 - **DHCP** : attribue automatiquement une adresse IP à une machine qui rejoint le réseau.
 - **ARP** : associe une adresse IP à une adresse MAC sur le réseau local.
 - **NAT** : permet à plusieurs machines d'un réseau privé de partager une seule IP publique.
+- **ICMP** : le protocole des messages de contrôle et d'erreur du réseau. C'est lui qu'utilisent `ping` (tester si une machine répond) et `traceroute` (voir le chemin). L'outil de base du dépannage réseau.
+- **Routing (routage)** : le processus par lequel les routeurs choisissent le meilleur chemin pour acheminer un paquet de réseau en réseau jusqu'à sa destination.
 - **DNS** : traduit un nom de domaine (`google.com`) en adresse IP.
 - **Routeur** : relie des réseaux différents et dirige le trafic. **Switch** : relie les machines d'un même réseau local.
 
