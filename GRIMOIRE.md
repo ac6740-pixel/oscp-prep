@@ -505,6 +505,51 @@ PowerShell manipule des **objets** (pas juste du texte) et ses commandes suivent
 
 ---
 
+### Cloud Security Fundamentals
+
+**Modèles de service cloud (qui gère quoi) :**
+
+| Modèle | Ce que le fournisseur gère | Toi tu gères | Exemple |
+|---|---|---|---|
+| **IaaS** (Infrastructure as a Service) | Matériel, virtualisation, réseau | L'OS et au-dessus | AWS EC2, Azure VM |
+| **PaaS** (Platform as a Service) | En plus, l'OS et l'environnement d'exécution | Juste ton application | Heroku, App Engine |
+| **SaaS** (Software as a Service) | Tout | Tu utilises juste le logiciel | Gmail, Office 365 |
+| **FaaS / Serverless** | Presque tout, tu fournis juste une fonction | Ton bout de code | AWS Lambda |
+
+**Modèles de déploiement :** cloud **public** (partagé, AWS/Azure/GCP), **privé** (dédié à une organisation), **hybride** (mélange). Paiement **à l'usage** (pay-as-you-go).
+
+**Modèle de responsabilité partagée (shared responsibility) :** LE concept clé. Le fournisseur sécurise le cloud (matériel, infrastructure) ; le CLIENT sécurise ce qu'il met DANS le cloud (données, configurations, accès). La plupart des fuites viennent d'une mauvaise config côté client.
+
+**IAM (Identity and Access Management)** : la gestion des identités et des accès.
+- **Utilisateurs, groupes, rôles, politiques (policies)** : qui a le droit de faire quoi.
+- **Authentification** (prouver qui tu es) vs **autorisation** (ce que tu as le droit de faire).
+- **MFA (Multi-Factor Authentication)** : plusieurs preuves d'identité (mot de passe + code).
+- **Moindre privilège** : ne donner que les droits strictement nécessaires.
+
+> En cyber : les mauvaises configs IAM (droits trop larges, clés d'accès exposées dans du code) sont un des tout premiers vecteurs d'attaque dans le cloud.
+
+**Stockage cloud et exposition des données :**
+- **Object storage** : fichiers stockés dans des **buckets** (AWS S3, Azure Blob, GCP Cloud Storage).
+- **Fuite classique** : un bucket laissé en accès **public** = données exposées à tout Internet. Une des premières causes de fuites.
+- **Chiffrement** au repos (données stockées) et en transit (données qui circulent).
+
+> En cyber : chercher les buckets mal configurés / publics est une technique d'énumération cloud très courante.
+
+**Cloud networking (réseau cloud) :**
+- **VPC (Virtual Private Cloud)** : ton réseau privé isolé dans le cloud.
+- **Sous-réseaux (subnets)**, **security groups** (pare-feu au niveau de la machine), **ACL réseau** (au niveau du sous-réseau).
+- But : isoler et filtrer le trafic, comme un réseau classique mais virtuel.
+
+**Compute et services de données :**
+- **Compute** : la puissance de calcul, sous forme de VMs/instances (EC2), de conteneurs, ou de serverless (fonctions).
+- **Services de données** : bases de données managées, files d'attente, API. On y accède via des **API / endpoints** (souvent en HTTPS).
+
+**Environnement "cloud-like" :** un environnement d'entraînement qui imite un vrai cloud, pour pratiquer les concepts sans compte AWS/Azure réel (ce qu'utilise la room).
+
+> **En cyber (pourquoi ça compte) :** le cloud est partout en entreprise, et le pentest cloud est un domaine en pleine expansion. Les points faibles récurrents : IAM mal configuré, buckets de stockage publics, clés d'accès exposées dans du code, security groups trop permissifs. Le modèle de responsabilité partagée explique pourquoi : le fournisseur sécurise l'infra, mais c'est le client qui laisse souvent des portes ouvertes.
+
+---
+
 ## 4. Glossaire (concepts & définitions)
 
 > Mes définitions, avec mes mots.
@@ -560,6 +605,14 @@ PowerShell manipule des **objets** (pas juste du texte) et ses commandes suivent
 - **ARP** : associe une adresse IP à une adresse MAC sur le réseau local.
 - **NAT** : partage d'une seule IP publique par plusieurs machines d'un réseau privé.
 - **TLS/SSL** : protocole qui chiffre les communications (le "S" de HTTPS), assure confidentialité et authenticité.
+- **IaaS / PaaS / SaaS** : les 3 modèles de service cloud (infrastructure / plateforme / logiciel loués).
+- **Serverless (FaaS)** : exécuter du code sans gérer de serveur (ex : AWS Lambda).
+- **IAM (Identity and Access Management)** : gestion des identités et des droits d'accès dans le cloud.
+- **MFA (Multi-Factor Authentication)** : authentification à plusieurs facteurs (mot de passe + code).
+- **Moindre privilège (least privilege)** : ne donner que les droits strictement nécessaires.
+- **Bucket** : conteneur de stockage d'objets dans le cloud (ex : AWS S3). Public par erreur = fuite de données.
+- **VPC (Virtual Private Cloud)** : réseau privé isolé dans le cloud.
+- **Responsabilité partagée (shared responsibility)** : le fournisseur sécurise le cloud, le client sécurise ce qu'il met dedans.
 
 ---
 
