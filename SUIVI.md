@@ -8,7 +8,7 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Terminer le module Command Line** (module 4 du path) : les rooms restantes après Windows Command Line (PowerShell, shells Linux...). Ensuite seulement : Networking.
+- [ ] **Terminer le module Networking** : tu es sur Networking Secure Protocols. Finis-le, puis passe à la suite du path (Cryptography / Web selon l'ordre affiché).
 - [ ] Continuer à nourrir le GRIMOIRE.md à chaque nouvelle commande / concept
 
 > Cette section indique TOUJOURS la prochaine chose concrète à faire. On la met à jour ensemble en fin de session.
@@ -26,8 +26,8 @@
 | Linux Fundamentals Part 1-2-3 | fait | 2026-07-01 | Navigation, find/grep, opérateurs, processus, services |
 | Windows Fundamentals Part 1-2-3 | fait | 2026-07-09 | GUI, NTFS, System32, comptes, UAC, outils système, cmd |
 | Active Directory Basics | fait | 2026-07-09 | Domaine, DC, OU, groupes, GPO, comptes de domaine, délégation, RDP |
-| Command Line (module 4 : Windows CMD, PowerShell, shells Linux) | en cours | 2026-07-12 | Windows Command Line entamé (systeminfo, ver, driverquery). **Prochaine étape** |
-| Networking (concepts, essentials, sécurité) | a faire | | |
+| Command Line (module 4 : Windows CMD, PowerShell, shells Linux) | fait | 2026-07-23 | cmd approfondi, PowerShell (cmdlets, objets, pipe), shells Linux |
+| Networking (module 5) | en cours | 2026-07-23 | Concepts, Essentials, Core Protocols faits. Secure Protocols en cours |
 | Cryptography (bases, hashing, John) | a faire | | |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
@@ -46,6 +46,8 @@
 |---|---|---|---|
 | S1 (fin juin - début juil. 2026) | 11h | ~4,5h | Intros + Search Skills + Linux Fundamentals 1-3 |
 | S2 (6 au 12 juil. 2026) | 11h | ~12h | Module Windows and AD Fundamentals (Windows Fund 1-2-3 + AD Basics). Module très dur, nombreuses galères RDP. Cible atteinte |
+| S3 (13 au 19 juil. 2026) | 11h | ~13h | Module Command Line (cmd, PowerShell, shells Linux) + début Networking |
+| S4 (20 au 26 juil. 2026, en cours) | 11h | ~12h | Networking : Concepts, Essentials, Core Protocols, puis Secure Protocols |
 
 ---
 
@@ -64,6 +66,10 @@
 - Se connecter en RDP à une machine Windows (Remmina, xfreerdp)
 - Comprendre les fondamentaux d'Active Directory (domaine, DC, OU, groupes, GPO, délégation)
 - Distinguer comptes de domaine et comptes locaux (DOMAINE\user)
+- Utiliser la ligne de commande Windows (cmd) et PowerShell (cmdlets, objets, pipe)
+- Comprendre les fondamentaux réseau (modèle OSI, TCP/UDP, IP et MAC)
+- Connaître les protocoles et leurs ports (HTTP/80, SSH/22, HTTPS/443, RDP/3389, SMB/445...)
+- Distinguer protocoles en clair et sécurisés (TLS/SSL), notions DHCP/ARP/NAT/DNS
 - Diagnostiquer une connexion réseau (nmap sur le port) avant de blâmer les identifiants
 
 ---
@@ -72,6 +78,7 @@
 
 | Date | Note |
 |---|---|
+| 2026-07-23 | Module Command Line (4) terminé (cmd, PowerShell, shells Linux) et module Networking (5) bien avancé (Concepts, Essentials, Core Protocols faits ; Secure Protocols en cours), ~20-30h. Grimoire enrichi (sections Command Line + Networking). |
 | 2026-07-12 | Installation de l'assistant Jarvis (Yanfil) sur le PC du boulot + clonage du dépôt oscp-prep. Révision de rooms Windows/AD déjà validées. Synchronisation des deux machines refusionnée (merge). |
 | 2026-07-09 | Module Windows and AD Fundamentals terminé (Windows Fund 1-2-3 + AD Basics), ~10-15h. Module très dur, galères RDP surmontées. Grimoire enrichi (sections Windows + Active Directory). |
 | 2026-07-01 | Linux Fundamentals 1-3 terminés. Grimoire enrichi (Linux + angle cyber + méthodes de flags). |
