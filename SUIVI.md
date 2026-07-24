@@ -1,23 +1,24 @@
 # Suivi Cybersécurité - Abdoulaye
 
 > Où j'en suis, au jour le jour. Document vivant.
-> Objectif : OSCP en 12 mois (exam visé mai-juin 2027). Rythme cible : 11-12h/semaine.
-> La destination et les phases sont dans ROADMAP.md. Mis à jour à chaque session.
+> **Objectif : sécurité des applications d'IA. Parcours sur 24 mois, première certification visée : CPTS (déc. 2027 - fév. 2028).**
+> Rythme cible : 11-12h/semaine. La destination et les étapes sont dans ROADMAP.md. Mis à jour à chaque session.
 
 ---
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Terminer le module Networking** : Secure Protocols fait, tu es sur **Wireshark: The Basics**. Finis-le, puis les rooms réseau restantes, ensuite la suite du path (Cryptography / Web selon l'ordre affiché).
+- [ ] **Terminer le module Networking** : Secure Protocols fait, je suis sur **Wireshark: The Basics**. Le finir, puis les rooms réseau restantes, ensuite la suite du path (Cryptography / Web selon l'ordre affiché)
+- [ ] **NOUVEAU : démarrer Python, 1h par semaine, prise sur les 12h.** Pas en plus, dedans. Objectif fin septembre : écrire seul un script de 30 lignes qui lit un fichier et en extrait ce qu'on cherche
 - [ ] Continuer à nourrir le GRIMOIRE.md à chaque nouvelle commande / concept
 
 > Cette section indique TOUJOURS la prochaine chose concrète à faire. On la met à jour ensemble en fin de session.
 
 ---
 
-## Phase en cours : Phase 0 - Fondations (Cyber Security 101)
+## Étape en cours : Étape 1 - Fondations (Cyber Security 101)
 
-**Cible : Mois 1-2 | Jalon : SEC1 | Statut : en cours**
+**Cible : mois 1 à 3 (juillet à septembre 2026) | Jalon : SEC1 | Statut : en cours**
 
 | Module / Room | Statut | Date | Notes |
 |---|---|---|---|
@@ -32,15 +33,58 @@
 | Cryptography (bases, hashing, John) | a faire | | |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
-| **Examen SEC1** | a faire | | Jalon de fin de Phase 0 |
+| **Python : bases** | **a faire** | | **Nouveau. 1h/semaine. Lire un fichier, boucles, conditions, fonctions, argparse** |
+| **Examen SEC1** | a faire | | Jalon de fin d'Étape 1 |
 
-> Statuts : "a faire" / "en cours" / "fait". Aligne la liste sur ce que TON interface TryHackMe affiche.
+> Statuts : "a faire" / "en cours" / "fait". Aligner la liste sur ce que MON interface TryHackMe affiche.
+
+---
+
+## Les 5 étapes en un coup d'oeil
+
+| Étape | Quand | Contenu | Coût |
+|---|---|---|---|
+| **1. Fondations** | juil. à sept. 2026 | Cyber Security 101, SEC1, démarrage Python | Abo THM |
+| **2. Offensif débutant** | oct. à déc. 2026 | Jr Penetration Tester, Python, prise de notes | Abo THM |
+| **3. Web, API, visibilité** | janv. à juin 2027 | PortSwigger, Burp, OWASP Top 10, écrits publics, bug bounty | Abo THM |
+| **4. Spécialisation IA + CPTS** | juil. à déc. 2027 | OWASP LLM Top 10, MITRE ATLAS, injection de prompt, cloud, HTB Academy | ~295 000 FCFA |
+| **5. Certification et marché** | janv. à juin 2028 | Examen CPTS, candidatures, premières missions | 0 |
+
+Détail complet dans ROADMAP.md.
+
+---
+
+## Points de contrôle (à relire à chaque date, sans tricher)
+
+> Écrits à froid le 24 juillet 2026. Ils existent pour que la décision d'ajuster se prenne sur des faits, pas dans un moment de découragement.
+
+### Contrôle 1 : décembre 2026 (mois 6) - statut : à venir
+- [ ] Cyber Security 101 terminé, SEC1 obtenu
+- [ ] Je sais écrire un script Python de 30 lignes sans aide
+- [ ] Rythme moyen tenu au-dessus de 9h/semaine sur 6 mois
+
+**Si non atteint :** problème de rythme ou de méthode, pas de marché. Corriger le rythme, ne pas changer de cap.
+
+### Contrôle 2 : juin 2027 (mois 12) - statut : à venir
+- [ ] Au moins 10 écrits publics en anglais
+- [ ] Au moins 1 rapport bug bounty soumis (accepté ou refusé, peu importe)
+- [ ] Au moins 1 conversation réelle avec quelqu'un du métier
+- [ ] Web et API maîtrisés au niveau PortSwigger
+
+**Si non atteint :** problème de visibilité, pas de compétence. Arrêter d'apprendre 2 mois, ne faire que produire.
+
+### Contrôle 3 : décembre 2027 (mois 18) - LE DÉCISIF - statut : à venir
+- [ ] Au moins une réponse positive à une candidature, ou une mission payée même à 50 000 FCFA
+- [ ] Compétence IA démontrable publiquement
+- [ ] **Décision prise :** sécurité IA remote, fintech local, ou combinaison
+
+**Critère d'arrêt écrit à l'avance :** si après 20 candidatures sérieuses, aucune réponse, aucun entretien, aucune mission, alors réorientation vers sécurité défensive, cloud ou administration système. Le socle acquis se réutilise intégralement. **18 mois engagés, pas 3 ans.**
 
 ---
 
 ## Suivi hebdomadaire des heures (le coeur de l'engagement)
 
-> Cible : 11-12h/semaine. Note les heures RÉELLES, même quand c'est peu.
+> Cible : 11-12h/semaine. Noter les heures RÉELLES, même quand c'est peu.
 > L'honnêteté ici, c'est ce qui permet d'ajuster avant de dérailler.
 
 | Semaine | Cible | Fait | Ce qui a été fait / blocages |
@@ -49,6 +93,22 @@
 | S2 (6 au 12 juil. 2026) | 11h | ~12h | Module Windows and AD Fundamentals (Windows Fund 1-2-3 + AD Basics). Module très dur, nombreuses galères RDP. Cible atteinte |
 | S3 (13 au 19 juil. 2026) | 11h | ~13h | Module Command Line (cmd, PowerShell, shells Linux) + début Networking |
 | S4 (20 au 26 juil. 2026, en cours) | 11h | ~12h | Networking : Concepts, Essentials, Core Protocols, puis Secure Protocols |
+
+**Total à ce jour : ~41,5h en 4 semaines. Cible atteinte 3 semaines sur 4.**
+
+---
+
+## Semaines de repos (obligatoires, planifiées)
+
+> Une semaine à zéro heure toutes les 8 semaines. Arrêt complet, pas rattrapage.
+> Raison : le risque numéro un de ce plan est l'épuisement, pas l'IA ni le choix de spécialité. Ce rythme s'ajoute au travail et au trading.
+
+| Semaine prévue | Prise ? | Note |
+|---|---|---|
+| mi-septembre 2026 | à venir | |
+| mi-novembre 2026 | à venir | |
+| mi-janvier 2027 | à venir | |
+| mi-mars 2027 | à venir | |
 
 ---
 
@@ -80,9 +140,11 @@
 
 | Date | Note |
 |---|---|
+| 2026-07-24 | **Révision majeure du cap.** Objectif final clarifié : sécurité des applications d'IA (et non pentest générique). OSCP reporté au profit du CPTS : ~295 000 FCFA au lieu de ~1 050 000, pour un niveau technique comparable et un objectif mieux servi. Plan étendu de 12 à 24 mois, en 5 étapes. Ajout de Python (1h/sem dès maintenant), de la production publique dès le mois 9, de 3 points de contrôle avec critère d'arrêt écrit, et de semaines de repos planifiées. Prix des certifications vérifiés le jour même. Voir ROADMAP.md, section "Historique des décisions". |
+| 2026-07-24 | Troisième machine équipée : dépôt cloné hors OneDrive dans `C:\Users\pc\Cyber\oscp-prep` (OneDrive corrompt les dépôts Git). Identité Git uniformisée sur `Abdoulaye Coulibaly <ac6740@gmail.com>`. |
 | 2026-07-24 | Session Jarvis (Yanfil) sur le PC du boulot : module Networking, Secure Protocols terminé (déchiffrement TLS réussi dans Wireshark), Wireshark: The Basics entamé. Resynchronisation des deux machines (merge puis fast-forward). |
 | 2026-07-23 | Modules Command Line (4) et Cloud Security Fundamentals terminés, Networking (5) bien avancé (Secure Protocols en cours), ~20-30h. Grimoire enrichi (sections Command Line, Networking, Cloud). |
 | 2026-07-09 | Module Windows and AD Fundamentals terminé (Windows Fund 1-2-3 + AD Basics), ~10-15h. Module très dur, galères RDP surmontées. Grimoire enrichi (sections Windows + Active Directory). |
 | 2026-07-01 | Linux Fundamentals 1-3 terminés. Grimoire enrichi (Linux + angle cyber + méthodes de flags). |
 | fin juin 2026 | Système de sync GitHub privé en place (oscp-prep), travail sur 2 machines. |
-| fin juin 2026 | Engagement pris : OSCP en 12 mois, rythme cible 11-12h/sem. Roadmap en 4 phases. |
+| fin juin 2026 | Engagement pris : OSCP en 12 mois, rythme cible 11-12h/sem. Roadmap en 4 phases. (Révisé le 2026-07-24.) |
