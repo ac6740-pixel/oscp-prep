@@ -8,7 +8,7 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Terminer le module Networking** : tu es sur Networking Secure Protocols. Finis-le, puis passe à la suite du path (Cryptography / Web selon l'ordre affiché).
+- [ ] **Terminer le module Networking** : Secure Protocols fait, tu es sur **Wireshark: The Basics**. Finis-le, puis les rooms réseau restantes, ensuite la suite du path (Cryptography / Web selon l'ordre affiché).
 - [ ] Continuer à nourrir le GRIMOIRE.md à chaque nouvelle commande / concept
 
 > Cette section indique TOUJOURS la prochaine chose concrète à faire. On la met à jour ensemble en fin de session.
@@ -27,7 +27,7 @@
 | Windows Fundamentals Part 1-2-3 | fait | 2026-07-09 | GUI, NTFS, System32, comptes, UAC, outils système, cmd |
 | Active Directory Basics | fait | 2026-07-09 | Domaine, DC, OU, groupes, GPO, comptes de domaine, délégation, RDP |
 | Command Line (module 4 : Windows CMD, PowerShell, shells Linux) | fait | 2026-07-23 | cmd approfondi, PowerShell (cmdlets, objets, pipe), shells Linux |
-| Networking (module 5) | en cours | 2026-07-23 | Concepts, Essentials, Core Protocols faits. Secure Protocols en cours |
+| Networking (module 5) | en cours | 2026-07-24 | Concepts, Essentials, Core Protocols, Secure Protocols faits. Wireshark: The Basics en cours |
 | Cloud Security Fundamentals | fait | 2026-07-23 | Modèles de service (IaaS/PaaS/SaaS), IAM, stockage/exposition, réseau cloud, compute, responsabilité partagée |
 | Cryptography (bases, hashing, John) | a faire | | |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
@@ -80,8 +80,8 @@
 
 | Date | Note |
 |---|---|
+| 2026-07-24 | Session Jarvis (Yanfil) sur le PC du boulot : module Networking, Secure Protocols terminé (déchiffrement TLS réussi dans Wireshark), Wireshark: The Basics entamé. Resynchronisation des deux machines (merge puis fast-forward). |
 | 2026-07-23 | Modules Command Line (4) et Cloud Security Fundamentals terminés, Networking (5) bien avancé (Secure Protocols en cours), ~20-30h. Grimoire enrichi (sections Command Line, Networking, Cloud). |
-| 2026-07-12 | Installation de l'assistant Jarvis (Yanfil) sur le PC du boulot + clonage du dépôt oscp-prep. Révision de rooms Windows/AD déjà validées. Synchronisation des deux machines refusionnée (merge). |
 | 2026-07-09 | Module Windows and AD Fundamentals terminé (Windows Fund 1-2-3 + AD Basics), ~10-15h. Module très dur, galères RDP surmontées. Grimoire enrichi (sections Windows + Active Directory). |
 | 2026-07-01 | Linux Fundamentals 1-3 terminés. Grimoire enrichi (Linux + angle cyber + méthodes de flags). |
 | fin juin 2026 | Système de sync GitHub privé en place (oscp-prep), travail sur 2 machines. |

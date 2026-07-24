@@ -526,6 +526,37 @@ On l'enregistre (ex : `hello.sh`), on le rend exécutable (`chmod +x hello.sh`),
 
 ---
 
+### Wireshark (analyse et déchiffrement de trafic)
+
+> Outil pour capturer et analyser le trafic réseau paquet par paquet. Fichiers `.pcap` / `.pcapng`.
+
+**Filtres d'affichage** (barre du haut) :
+
+| Filtre | Effet |
+|---|---|
+| `http` / `http2` / `dns` / `tls` | ne garder qu'un protocole |
+| `ip.addr == 10.10.10.10` | trafic vers/depuis une IP |
+| `tcp.port == 443` | trafic sur un port |
+| `http2.headers.method == "POST"` | isoler les requêtes POST |
+| `http2 contains "pass"` | paquets dont le contenu (déchiffré) contient un texte |
+
+**Suivre une conversation :** clic droit sur un paquet > **Follow** > TCP Stream (ou HTTP/2 Stream). Reconstitue l'échange complet en clair.
+
+**Chercher un texte (Ctrl+F) :** deux menus à régler. Le **premier** = OÙ chercher (`Packet list` / **`Packet details`** / `Packet bytes`), le **dernier** = TYPE (`String`...). Pour du trafic **déchiffré**, cherche dans **Packet details** (PAS Packet bytes, qui contient les octets bruts encore chiffrés).
+
+**Déchiffrer du HTTPS/TLS** (il faut la clé de session) :
+1. Le client doit logger ses clés. Ex : lancer le navigateur avec `chromium --ssl-key-log-file=~/ssl-key.log`.
+2. Dans Wireshark : clic droit sur un paquet TLS > **Protocol Preferences** > **Transport Layer Security** > ouvrir les préférences TLS.
+3. Champ **(Pre)-Master-Secret log filename** > **Browse** > sélectionner le fichier de clés > **OK**.
+4. Tout le TLS devient lisible.
+
+**Pièges appris à la dure :**
+- Un champ mot de passe ne s'appelle pas toujours `password` (vu `pass` chez Facebook). Cherche large.
+- Les valeurs de formulaire sont **URL-encodées** : `%40`=`@`, `%7B`=`{`, `%7D`=`}`. Décode pour lire la vraie valeur.
+- Sans la clé, le HTTPS est illisible (c'est le but). Ce qui fuite quand même dans le handshake en clair : le domaine (**SNI**) et le protocole applicatif (**ALPN**, ex `h2`).
+
+---
+
 ### Cloud Security Fundamentals
 
 **Modèles de service cloud (qui gère quoi) :**
