@@ -2,7 +2,7 @@
 
 > Plan d'apprentissage vers la **sécurité des systèmes d'IA**. Document stable : c'est la destination.
 > Le suivi au jour le jour est dans SUIVI.md.
-> **Dernière révision majeure : 24 juillet 2026.** Voir "Historique des décisions" en bas pour comprendre ce qui a changé et pourquoi.
+> **Dernière révision majeure : 26 juillet 2026.** Voir "Historique des décisions" en bas pour comprendre ce qui a changé et pourquoi.
 
 ---
 
@@ -174,7 +174,7 @@ Définis à froid, aujourd'hui, pour ne pas avoir à juger dans l'émotion plus 
 | Reporté | OSCP (~1 050 000 FCFA) | **0 FCFA**, à faire financer par un employeur |
 | | **Total 24 mois** | **~450 000 FCFA** |
 
-Prix vérifiés le 24 juillet 2026, à revérifier avant tout achat. Taux retenu : environ 600 FCFA pour 1 dollar.
+Prix vérifiés le 26 juillet 2026, à revérifier avant tout achat. Taux retenu : environ 600 FCFA pour 1 dollar.
 
 ### Financer ce budget
 
@@ -216,7 +216,7 @@ Par ordre de réalisme, et sans illusion :
 
 ## Historique des décisions
 
-### 24 juillet 2026 : révision majeure du cap
+### 26 juillet 2026 : révision majeure du cap
 
 **Ce qui change :** l'objectif final passe de "OSCP en 12 mois, spécialité red team générique" à "sécurité des applications d'IA, avec passerelle fintech, décision au mois 18". La durée passe de 12 à 24 mois. La première certification payante passe de l'OSCP au CPTS.
 

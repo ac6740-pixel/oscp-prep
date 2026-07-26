@@ -8,7 +8,8 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Terminer le module Networking** : Secure Protocols fait, je suis sur **Wireshark: The Basics**. Le finir, puis les rooms réseau restantes, ensuite la suite du path (Cryptography / Web selon l'ordre affiché)
+- [ ] **Terminer le module Networking** : Wireshark: The Basics **terminé**. Enchaîner sur les rooms réseau restantes du module, puis la suite du path (Cryptography / Web selon l'ordre affiché)
+- [ ] Optionnel, à faire plus tard et pas maintenant : la room **Wireshark: Packet Operations** approfondit l'outil. Utile, mais elle est hors du path Cyber Security 101. Ne pas s'en servir pour retarder Cryptography et Web, qui sont sur le chemin critique
 - [ ] **NOUVEAU : démarrer Python, 1h par semaine, prise sur les 12h.** Pas en plus, dedans. Objectif fin septembre : écrire seul un script de 30 lignes qui lit un fichier et en extrait ce qu'on cherche
 - [ ] Continuer à nourrir le GRIMOIRE.md à chaque nouvelle commande / concept
 
@@ -28,7 +29,7 @@
 | Windows Fundamentals Part 1-2-3 | fait | 2026-07-09 | GUI, NTFS, System32, comptes, UAC, outils système, cmd |
 | Active Directory Basics | fait | 2026-07-09 | Domaine, DC, OU, groupes, GPO, comptes de domaine, délégation, RDP |
 | Command Line (module 4 : Windows CMD, PowerShell, shells Linux) | fait | 2026-07-23 | cmd approfondi, PowerShell (cmdlets, objets, pipe), shells Linux |
-| Networking (module 5) | en cours | 2026-07-24 | Concepts, Essentials, Core Protocols, Secure Protocols faits. Wireshark: The Basics en cours |
+| Networking (module 5) | en cours | 2026-07-26 | Concepts, Essentials, Core Protocols, Secure Protocols faits. **Wireshark: The Basics terminé** (interface, dissection OSI, navigation, export d'objets, Expert Info, filtrage). Rooms réseau restantes à faire |
 | Cloud Security Fundamentals | fait | 2026-07-23 | Modèles de service (IaaS/PaaS/SaaS), IAM, stockage/exposition, réseau cloud, compute, responsabilité partagée |
 | Cryptography (bases, hashing, John) | a faire | | |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
@@ -56,7 +57,7 @@ Détail complet dans ROADMAP.md.
 
 ## Points de contrôle (à relire à chaque date, sans tricher)
 
-> Écrits à froid le 24 juillet 2026. Ils existent pour que la décision d'ajuster se prenne sur des faits, pas dans un moment de découragement.
+> Écrits à froid le 26 juillet 2026. Ils existent pour que la décision d'ajuster se prenne sur des faits, pas dans un moment de découragement.
 
 ### Contrôle 1 : décembre 2026 (mois 6) - statut : à venir
 - [ ] Cyber Security 101 terminé, SEC1 obtenu
@@ -92,7 +93,7 @@ Détail complet dans ROADMAP.md.
 | S1 (fin juin - début juil. 2026) | 11h | ~4,5h | Intros + Search Skills + Linux Fundamentals 1-3 |
 | S2 (6 au 12 juil. 2026) | 11h | ~12h | Module Windows and AD Fundamentals (Windows Fund 1-2-3 + AD Basics). Module très dur, nombreuses galères RDP. Cible atteinte |
 | S3 (13 au 19 juil. 2026) | 11h | ~13h | Module Command Line (cmd, PowerShell, shells Linux) + début Networking |
-| S4 (20 au 26 juil. 2026, en cours) | 11h | ~12h | Networking : Concepts, Essentials, Core Protocols, puis Secure Protocols |
+| S4 (20 au 26 juil. 2026) | 11h | ~13h **(à confirmer)** | Networking : Concepts, Essentials, Core Protocols, Secure Protocols, Wireshark: The Basics. Semaine clôturée le dimanche 26 |
 
 **Total à ce jour : ~41,5h en 4 semaines. Cible atteinte 3 semaines sur 4.**
 
@@ -133,6 +134,14 @@ Détail complet dans ROADMAP.md.
 - Distinguer protocoles en clair et sécurisés (TLS/SSL), notions DHCP/ARP/NAT/DNS
 - Comprendre les fondamentaux du cloud (modèles IaaS/PaaS/SaaS, IAM, responsabilité partagée, buckets et exposition des données)
 - Diagnostiquer une connexion réseau (nmap sur le port) avant de blâmer les identifiants
+- Naviguer dans Wireshark : les 5 zones de l'interface et les 3 panneaux (List, Details, Bytes)
+- Lire un paquet couche par couche selon le modèle OSI (frame, MAC, IP, TCP/UDP, protocole applicatif, données)
+- Retrouver un paquet dans une grosse capture (Go to, Ctrl+F avec le bon panneau, marquage, commentaires)
+- Extraire un fichier transféré sur le réseau (File > Export Objects)
+- Vérifier l'intégrité et l'identité d'une capture (Statistics > Capture File Properties : hash, commentaires, nombre de paquets)
+- Filtrer sans écrire de requête (Apply as Filter, Prepare as Filter, Conversation Filter, Apply as Column, Follow Stream)
+- Distinguer capture filter (ce qui est enregistré, irréversible) et display filter (ce qui est affiché, réversible)
+- Lire l'Expert Info et ses 4 sévérités (Chat, Note, Warn, Error) en sachant que ce sont des suggestions, pas des verdicts
 
 ---
 
@@ -140,8 +149,9 @@ Détail complet dans ROADMAP.md.
 
 | Date | Note |
 |---|---|
-| 2026-07-24 | **Révision majeure du cap.** Objectif final clarifié : sécurité des applications d'IA (et non pentest générique). OSCP reporté au profit du CPTS : ~295 000 FCFA au lieu de ~1 050 000, pour un niveau technique comparable et un objectif mieux servi. Plan étendu de 12 à 24 mois, en 5 étapes. Ajout de Python (1h/sem dès maintenant), de la production publique dès le mois 9, de 3 points de contrôle avec critère d'arrêt écrit, et de semaines de repos planifiées. Prix des certifications vérifiés le jour même. Voir ROADMAP.md, section "Historique des décisions". |
-| 2026-07-24 | Troisième machine équipée : dépôt cloné hors OneDrive dans `C:\Users\pc\Cyber\oscp-prep` (OneDrive corrompt les dépôts Git). Identité Git uniformisée sur `Abdoulaye Coulibaly <ac6740@gmail.com>`. |
+| 2026-07-26 | **Room Wireshark: The Basics terminée.** Grimoire enrichi : section Wireshark passée de "filtres et déchiffrement TLS" à une référence complète (interface, dissection OSI en 7 couches, navigation et recherche, marquage et commentaires, export de paquets et d'objets, Expert Info, les 6 méthodes de filtrage au clic droit, capture filter vs display filter, pièges). Wireshark et nmap ajoutés au tableau des outils. |
+| 2026-07-26 | **Révision majeure du cap.** Objectif final clarifié : sécurité des applications d'IA (et non pentest générique). OSCP reporté au profit du CPTS : ~295 000 FCFA au lieu de ~1 050 000, pour un niveau technique comparable et un objectif mieux servi. Plan étendu de 12 à 24 mois, en 5 étapes. Ajout de Python (1h/sem dès maintenant), de la production publique dès le mois 9, de 3 points de contrôle avec critère d'arrêt écrit, et de semaines de repos planifiées. Prix des certifications vérifiés le jour même. Voir ROADMAP.md, section "Historique des décisions". |
+| 2026-07-26 | Troisième machine équipée : dépôt cloné hors OneDrive dans `C:\Users\pc\Cyber\oscp-prep` (OneDrive corrompt les dépôts Git). Identité Git uniformisée sur `Abdoulaye Coulibaly <ac6740@gmail.com>`. **Attention : l'horloge de Git sur cette machine retarde d'environ 2 jours sur celle de Windows. Les dates de commit peuvent être fausses, les dates écrites dans ce fichier sont les bonnes.** |
 | 2026-07-24 | Session Jarvis (Yanfil) sur le PC du boulot : module Networking, Secure Protocols terminé (déchiffrement TLS réussi dans Wireshark), Wireshark: The Basics entamé. Resynchronisation des deux machines (merge puis fast-forward). |
 | 2026-07-23 | Modules Command Line (4) et Cloud Security Fundamentals terminés, Networking (5) bien avancé (Secure Protocols en cours), ~20-30h. Grimoire enrichi (sections Command Line, Networking, Cloud). |
 | 2026-07-09 | Module Windows and AD Fundamentals terminé (Windows Fund 1-2-3 + AD Basics), ~10-15h. Module très dur, galères RDP surmontées. Grimoire enrichi (sections Windows + Active Directory). |

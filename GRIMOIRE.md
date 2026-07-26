@@ -46,6 +46,8 @@
 | Outil | À quoi ça sert | Vu dans |
 |---|---|---|
 | Gobuster | Découvrir des répertoires/pages/fichiers cachés d'un site web par brute-force | Offensive Security Intro |
+| Wireshark | Capturer et analyser le trafic réseau paquet par paquet (fichiers `.pcap` / `.pcapng`) | Networking : Secure Protocols, Wireshark: The Basics |
+| nmap | Scanner les ports et services ouverts d'une cible | Networking |
 
 ---
 
@@ -528,32 +530,168 @@ On l'enregistre (ex : `hello.sh`), on le rend exécutable (`chmod +x hello.sh`),
 
 ### Wireshark (analyse et déchiffrement de trafic)
 
-> Outil pour capturer et analyser le trafic réseau paquet par paquet. Fichiers `.pcap` / `.pcapng`.
+> Analyseur de paquets open-source et multiplateforme. Capture le trafic en direct ou ouvre des captures existantes (`.pcap` / `.pcapng`).
+
+**Ce qu'il est, ce qu'il n'est pas.** Wireshark **n'est pas un IDS** (système de détection d'intrusion) : il ne décide rien, il n'alerte pas, et **il ne modifie jamais les paquets, il les lit**. Il montre, c'est l'analyste qui trouve. Toute la détection repose sur ta connaissance des protocoles, pas sur l'outil.
+
+**Trois usages principaux :** dépanner un réseau (congestion, points de panne), repérer des anomalies de sécurité (hôtes inconnus, ports anormaux, trafic suspect), apprendre le détail des protocoles.
+
+---
+
+#### Interface : les 5 zones
+
+| Zone | Rôle |
+|---|---|
+| **Toolbar** | Menus et raccourcis : capture, filtrage, tri, export, fusion |
+| **Display Filter Bar** | La barre de requête et de filtrage. C'est là qu'on passe 80 % du temps |
+| **Recent Files** | Fichiers récemment analysés, double-clic pour recharger |
+| **Capture Filter / Interfaces** | Points de capture disponibles (`lo`, `eth0`, `ens33`) et filtres de capture |
+| **Status Bar** | État de l'outil, profil, nombre de paquets total et affichés |
+
+#### Les 3 panneaux (une fois un fichier chargé)
+
+| Panneau | Contenu |
+|---|---|
+| **Packet List** | Une ligne par paquet : source, destination, protocole, résumé. On clique ici pour choisir |
+| **Packet Details** | Décomposition du paquet sélectionné, couche par couche. **Le panneau qui compte** |
+| **Packet Bytes** | Le paquet en hexadécimal et ASCII. Cliquer dans Details surligne les octets correspondants |
+
+**Coloration :** Wireshark colore les paquets selon des règles pour repérer protocoles et anomalies d'un coup d'oeil.
+- **Permanente** (sauvée dans le profil) : `View > Coloring Rules`, ou clic droit.
+- **Temporaire** (perdue à la fermeture) : `View > Colorize Conversation`.
+- `Colorize Packet List` active ou désactive tout.
+
+**Capture en direct :** bouton **bleu** (aileron de requin) = démarrer, **rouge** = arrêter, **vert** = redémarrer.
+
+---
+
+#### Manipuler les fichiers de capture
+
+**Charger :** menu `File`, glisser-déposer, ou double-clic sur le fichier.
+
+**Fusionner deux captures :** `File > Merge`. Wireshark affiche le nombre de paquets du second fichier avant fusion. **Penser à sauvegarder le fichier fusionné avant de travailler dessus**, sinon le travail est perdu.
+
+**Propriétés du fichier :** `Statistics > Capture File Properties`, ou l'icône pcap en bas à gauche. Donne le **hash du fichier (SHA256, MD5)**, l'heure de capture, les **commentaires de capture**, l'interface utilisée, et le **nombre total de paquets**.
+
+> **En cyber :** le hash sert à prouver l'intégrité d'une pièce dans une investigation. Quand on manipule plusieurs captures, c'est aussi ce qui permet de les identifier sans se tromper.
+
+---
+
+#### Dissection : les 7 couches d'un paquet
+
+Wireshark décode le paquet en le découpant selon le modèle OSI. C'est ce qu'on lit dans le panneau **Packet Details**.
+
+| Niveau affiché | Couche OSI | Ce qu'on y trouve |
+|---|---|---|
+| **Frame** | 1, Physique | Numéro de trame, taille, **date et heure d'arrivée** |
+| **Source [MAC]** | 2, Liaison | Adresses MAC source et destination |
+| **Source [IP]** | 3, Réseau | Adresses IP source et destination, **TTL** |
+| **Protocol (TCP/UDP)** | 4, Transport | Ports source et destination, drapeaux, **taille du payload TCP** |
+| **Protocol Errors** | 4 (suite) | Segments TCP à réassembler |
+| **Application Protocol** | 5, Application | HTTP, FTP, SMB... en-têtes, codes de réponse, **e-tag** |
+| **Application Data** | 5 (suite) | Les données réelles : HTML, XML, fichiers transférés |
+
+> **La règle de lecture :** on descend de la couche 1 vers la couche 5 quand on cherche "qui parle à qui", et on remonte de la 5 vers la 1 quand on cherche "qu'est-ce qui a été échangé".
+
+---
+
+#### Naviguer dans une grosse capture
+
+**Aller à un paquet :** menu `Go`, ou la barre d'outils. Chaque paquet a un numéro unique, ce qui permet de revenir précisément à un point d'intérêt.
+
+**Chercher (`Ctrl+F`) : deux réglages, et c'est là que tout le monde se trompe.**
+
+1. **OÙ chercher** : `Packet list` / **`Packet details`** / `Packet bytes`
+2. **TYPE de recherche** : `Display filter`, `Hex`, **`String`**, `Regex`
+
+> **Le piège :** si l'information est dans Packet Details et que tu cherches dans Packet List, Wireshark ne trouvera rien **même si l'information existe**. Toujours vérifier le panneau ciblé avant de conclure à l'absence.
+> Pour du trafic **déchiffré**, chercher dans **Packet details**, pas dans Packet bytes qui contient les octets bruts encore chiffrés.
+> Les recherches sont **insensibles à la casse** par défaut, un bouton radio permet de l'activer.
+
+**Marquer un paquet :** `Edit` ou clic droit. Le paquet passe en **noir** quelle que soit sa couleur d'origine. **Les marques sont perdues à la fermeture du fichier.**
+
+**Commenter un paquet :** `Edit` ou clic droit. Contrairement aux marques, **les commentaires restent dans le fichier** jusqu'à suppression. C'est le bon outil pour passer une piste à un collègue ou se laisser une note.
+
+---
+
+#### Extraire du contenu
+
+**Exporter des paquets :** menu `File`. Permet d'isoler une sélection et de ne partager que le périmètre pertinent, sans le bruit.
+
+**Exporter des objets (fichiers transférés) :** `File > Export Objects`. Wireshark reconstruit les fichiers qui ont transité sur le réseau. Disponible uniquement pour **DICOM, HTTP, IMF, SMB et TFTP**.
+
+> **En cyber :** c'est comme ça qu'on récupère un malware téléchargé, un document exfiltré ou un fichier texte caché dans une capture. Réflexe à avoir systématiquement sur une capture inconnue.
+
+**Format d'affichage de l'heure :** `View > Time Display Format`. Par défaut Wireshark affiche "secondes depuis le début de la capture", ce qui est illisible pour corréler avec autre chose. **Passer en UTC** est la pratique courante.
+
+---
+
+#### Expert Info : les anomalies pré-repérées
+
+`Analyse > Expert Information`, ou la pastille en bas à gauche de la barre d'état. Wireshark signale des états de protocole potentiellement anormaux.
+
+| Sévérité | Couleur | Signification |
+|---|---|---|
+| **Chat** | Bleu | Déroulement normal |
+| **Note** | Cyan | Événement notable, ex. code d'erreur applicatif |
+| **Warn** | Jaune | Avertissement, code d'erreur inhabituel |
+| **Error** | Rouge | Problème réel, paquet malformé |
+
+**Groupes fréquents :** `Checksum` (erreurs de somme de contrôle), `Comment` (présence d'un commentaire), `Deprecated` (protocole obsolète), `Malformed` (paquet malformé).
+
+> **Attention :** ce sont des **suggestions**, pas des verdicts. Faux positifs et faux négatifs existent. C'est un point de départ d'enquête, pas une conclusion.
+
+---
+
+#### Filtrer : la règle d'or
+
+> **"If you can click on it, you can filter and copy it."** Presque tout se fait au clic droit, sans écrire une seule requête.
+
+| Action (clic droit ou menu `Analyse`) | Effet |
+|---|---|
+| **Apply as Filter** | Filtre immédiatement sur la valeur cliquée |
+| **Prepare as Filter** | Écrit la requête dans la barre **sans l'exécuter**. Permet de la combiner avec `and` / `or` avant de valider |
+| **Conversation Filter** | Affiche **tous** les paquets liés (mêmes IP et ports), pas juste la valeur cliquée |
+| **Colorize Conversation** | Surligne la conversation **sans** masquer le reste des paquets |
+| **Apply as Column** | Ajoute la valeur comme colonne dans Packet List. Idéal pour comparer un champ sur toute la capture |
+| **Follow > TCP / UDP / HTTP Stream** | Reconstitue l'échange complet au niveau applicatif |
+
+**Follow Stream :** serveur en **bleu**, client en **rouge**. Wireshark applique automatiquement le filtre correspondant. **Penser au bouton X à droite de la barre de filtre** pour revenir à la capture complète, sinon on croit avoir perdu des paquets.
 
 **Filtres d'affichage** (barre du haut) :
 
 | Filtre | Effet |
 |---|---|
-| `http` / `http2` / `dns` / `tls` | ne garder qu'un protocole |
+| `http` / `dns` / `tls` / `arp` / `dhcp` / `ftp` / `smtp` | ne garder qu'un protocole (juste son nom) |
 | `ip.addr == 10.10.10.10` | trafic vers/depuis une IP |
-| `tcp.port == 443` | trafic sur un port |
+| `tcp.port == 80` / `udp.port == 53` | trafic sur un port |
 | `http2.headers.method == "POST"` | isoler les requêtes POST |
 | `http2 contains "pass"` | paquets dont le contenu (déchiffré) contient un texte |
 
-**Suivre une conversation :** clic droit sur un paquet > **Follow** > TCP Stream (ou HTTP/2 Stream). Reconstitue l'échange complet en clair.
+> Le nombre de paquets **total** et **affichés** est toujours visible dans la barre d'état. C'est le contrôle immédiat de l'effet d'un filtre.
 
-**Chercher un texte (Ctrl+F) :** deux menus à régler. Le **premier** = OÙ chercher (`Packet list` / **`Packet details`** / `Packet bytes`), le **dernier** = TYPE (`String`...). Pour du trafic **déchiffré**, cherche dans **Packet details** (PAS Packet bytes, qui contient les octets bruts encore chiffrés).
+**Capture filter vs display filter :** le **capture filter** décide ce qui est **enregistré** (irréversible, ce qui n'est pas capturé est perdu). Le **display filter** décide ce qui est **affiché** (réversible, rien n'est perdu). En analyse, on utilise presque toujours le display filter.
 
-**Déchiffrer du HTTPS/TLS** (il faut la clé de session) :
+---
+
+#### Déchiffrer du HTTPS/TLS (il faut la clé de session)
+
 1. Le client doit logger ses clés. Ex : lancer le navigateur avec `chromium --ssl-key-log-file=~/ssl-key.log`.
 2. Dans Wireshark : clic droit sur un paquet TLS > **Protocol Preferences** > **Transport Layer Security** > ouvrir les préférences TLS.
 3. Champ **(Pre)-Master-Secret log filename** > **Browse** > sélectionner le fichier de clés > **OK**.
 4. Tout le TLS devient lisible.
 
-**Pièges appris à la dure :**
+---
+
+#### Pièges appris à la dure
+
 - Un champ mot de passe ne s'appelle pas toujours `password` (vu `pass` chez Facebook). Cherche large.
 - Les valeurs de formulaire sont **URL-encodées** : `%40`=`@`, `%7B`=`{`, `%7D`=`}`. Décode pour lire la vraie valeur.
 - Sans la clé, le HTTPS est illisible (c'est le but). Ce qui fuite quand même dans le handshake en clair : le domaine (**SNI**) et le protocole applicatif (**ALPN**, ex `h2`).
+- **Ctrl+F ne trouve rien ?** Vérifie le panneau ciblé avant de conclure. C'est presque toujours ça.
+- **Les paquets marqués disparaissent** à la fermeture du fichier. Pour garder une trace, utiliser un **commentaire**, qui lui persiste.
+- **Un filtre appliqué reste appliqué.** Si le nombre de paquets semble avoir chuté sans raison, regarder la barre de filtre avant de paniquer.
+- Un fichier fusionné **doit être sauvegardé** avant analyse, sinon tout est à refaire.
 
 ---
 
