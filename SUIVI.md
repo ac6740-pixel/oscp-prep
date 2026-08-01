@@ -142,6 +142,11 @@ Détail complet dans ROADMAP.md.
 - Filtrer sans écrire de requête (Apply as Filter, Prepare as Filter, Conversation Filter, Apply as Column, Follow Stream)
 - Distinguer capture filter (ce qui est enregistré, irréversible) et display filter (ce qui est affiché, réversible)
 - Lire l'Expert Info et ses 4 sévérités (Chat, Note, Warn, Error) en sachant que ce sont des suggestions, pas des verdicts
+- Calculer un modulo à la main et expliquer pourquoi il n'est pas réversible
+- Poser une opération XOR bit à bit et s'en servir pour chiffrer puis déchiffrer avec la même clé
+- Expliquer pourquoi XOR seul est faible (réutilisation de clé, clair connu) et ce qu'est un one-time pad
+- Chiffrer et déchiffrer un message avec César, et expliquer le rôle du `% 26` dans le retour au début de l'alphabet
+- Casser un César sans la clé : brute-force des 25 décalages ou analyse de fréquence
 
 ---
 
@@ -149,6 +154,7 @@ Détail complet dans ROADMAP.md.
 
 | Date | Note |
 |---|---|
+| 2026-08-01 | **Grimoire, section Cryptographie complétée.** Relecture de la fiche écrite dans la journée : vocabulaire et familles de chiffrement corrects, mais modulo réduit à un seul exemple, XOR sans aucun exemple concret, et chiffrement de César totalement absent. Ajout de trois sous-fiches détaillées (modulo avec méthode de calcul et tableau d'exemples, XOR avec table de vérité et chiffrement complet d'une lettre en binaire, César avec formules, exemple HELLO vers KHOOR et méthodes de cassage). 9 entrées de glossaire ajoutées (modulo, XOR, César, ROT13, one-time pad, analyse de fréquence, known plaintext, CyberChef). |
 | 2026-07-26 | **Room Wireshark: The Basics terminée.** Grimoire enrichi : section Wireshark passée de "filtres et déchiffrement TLS" à une référence complète (interface, dissection OSI en 7 couches, navigation et recherche, marquage et commentaires, export de paquets et d'objets, Expert Info, les 6 méthodes de filtrage au clic droit, capture filter vs display filter, pièges). Wireshark et nmap ajoutés au tableau des outils. |
 | 2026-07-26 | **Révision majeure du cap.** Objectif final clarifié : sécurité des applications d'IA (et non pentest générique). OSCP reporté au profit du CPTS : ~295 000 FCFA au lieu de ~1 050 000, pour un niveau technique comparable et un objectif mieux servi. Plan étendu de 12 à 24 mois, en 5 étapes. Ajout de Python (1h/sem dès maintenant), de la production publique dès le mois 9, de 3 points de contrôle avec critère d'arrêt écrit, et de semaines de repos planifiées. Prix des certifications vérifiés le jour même. Voir ROADMAP.md, section "Historique des décisions". |
 | 2026-07-26 | Troisième machine équipée : dépôt cloné hors OneDrive dans `C:\Users\pc\Cyber\oscp-prep` (OneDrive corrompt les dépôts Git). Identité Git uniformisée sur `Abdoulaye Coulibaly <ac6740@gmail.com>`. **Attention : l'horloge de Git sur cette machine retarde d'environ 2 jours sur celle de Windows. Les dates de commit peuvent être fausses, les dates écrites dans ce fichier sont les bonnes.** |

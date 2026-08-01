@@ -880,9 +880,157 @@ Scan SYN furtif, détection de versions, sur tous les ports d'une cible.
 
 > **Pour l'entretien :** ne fais jamais confiance à **DES** (clé 56 bits, cassé en 1999). Le standard symétrique actuel est **AES**. L'asymétrique repose sur des problèmes maths faciles dans un sens, quasi impossibles à inverser.
 
-**Deux opérations mathématiques clés**
-- **XOR (⊕)** : renvoie 1 si les bits diffèrent, 0 s'ils sont identiques. Propriétés utiles : `A ⊕ A = 0` et `A ⊕ 0 = A`. D'où `C = P ⊕ K` (chiffrement) et `C ⊕ K = P` (déchiffrement). C'est un chiffrement symétrique de base.
-- **Modulo (%)** : le reste d'une division (`23 % 6 = 5`). **Non réversible** (si `x % 5 = 4`, une infinité de x marchent), ce qui le rend précieux en crypto. Résultat toujours entre 0 et n-1.
+---
+
+#### Le modulo (%) : le reste d'une division
+
+**Ce que c'est :** ce qui reste quand on a divisé autant de fois que possible sans aller dans les décimales.
+
+**Comment le calculer à la main, en 2 étapes.** Prenons `23 % 6` :
+1. Combien de fois 6 tient-il dans 23 ? **3 fois**, car 6 × 3 = 18 (et 6 × 4 = 24, c'est trop)
+2. Que reste-t-il ? 23 − 18 = **5**
+
+Donc `23 % 6 = 5`.
+
+**Exemples à refaire à la main pour vérifier :**
+
+| Opération | Raisonnement | Résultat |
+|---|---|---|
+| `10 % 3` | 3 tient 3 fois (9), reste 1 | **1** |
+| `17 % 5` | 5 tient 3 fois (15), reste 2 | **2** |
+| `100 % 7` | 7 tient 14 fois (98), reste 2 | **2** |
+| `7 % 7` | 7 tient 1 fois (7), reste 0 | **0** |
+| `5 % 10` | 10 tient **0** fois, il reste tout | **5** |
+| `23 % 6` | 6 tient 3 fois (18), reste 5 | **5** |
+
+> **Le cas qui surprend :** quand le premier nombre est **plus petit** que le second (`5 % 10`), le résultat est le nombre lui-même. Rien n'a pu être retiré.
+
+**Deux propriétés à retenir**
+- **Le résultat est toujours entre 0 et n−1.** `x % 26` donne forcément un nombre de 0 à 25. `x % 2` donne 0 ou 1. C'est ce qui permet de "boucler" dans un intervalle fixe
+- **L'opération n'est pas réversible.** Si `x % 5 = 4`, alors x peut être 4, 9, 14, 19, 24... une infinité de possibilités. **On ne peut pas remonter.** C'est exactement pour ça que la crypto l'utilise partout
+
+**L'analogie de l'horloge.** Une horloge est un modulo 12. Il est 15h ? `15 % 12 = 3`, l'aiguille est sur le 3. Quand on dépasse 12, on repart à zéro. Le modulo fait pareil avec n'importe quel nombre.
+
+**Où on le croise en cyber**
+- **RSA et Diffie-Hellman** : toute la sécurité repose sur l'impossibilité pratique de remonter une exponentiation modulaire
+- **Chiffrement de César** : `% 26` pour revenir au début de l'alphabet après Z
+- **Savoir si un nombre est pair** : `n % 2 == 0`
+- **Répartir des éléments dans des cases** : `index % nombre_de_cases`
+
+**En Python :** l'opérateur est `%`, comme en maths.
+```python
+print(23 % 6)     # 5
+print(5 % 10)     # 5
+print(10 % 2 == 0)  # True, donc 10 est pair
+```
+
+---
+
+#### XOR (⊕) : le OU exclusif
+
+**La règle en une phrase :** le résultat est **1 si les deux bits sont différents**, **0 s'ils sont identiques**.
+
+| A | B | A ⊕ B |
+|---|---|---|
+| 0 | 0 | **0** |
+| 0 | 1 | **1** |
+| 1 | 0 | **1** |
+| 1 | 1 | **0** |
+
+**Exemple sur 4 bits.** On aligne et on compare colonne par colonne :
+
+```
+  1 0 1 0
+⊕ 1 1 0 0
+---------
+  0 1 1 0
+```
+Colonne 1 : 1 et 1 identiques → 0. Colonne 2 : 0 et 1 différents → 1. Colonne 3 : 1 et 0 différents → 1. Colonne 4 : 0 et 0 identiques → 0.
+
+**Les deux propriétés qui font tout**
+- `A ⊕ A = 0` : un nombre XOR lui-même s'annule
+- `A ⊕ 0 = A` : XOR avec zéro ne change rien
+
+C'est de là que vient le chiffrement : `C = P ⊕ K` (chiffrer), puis `C ⊕ K = P ⊕ K ⊕ K = P ⊕ 0 = P` (déchiffrer). **La même opération chiffre et déchiffre.**
+
+**Exemple complet, chiffrer la lettre A avec la clé K**
+
+1. Convertir en binaire (via le code ASCII) :
+   - `A` = 65 = `0100 0001`
+   - `K` = 75 = `0100 1011`
+
+2. Chiffrer :
+```
+  0100 0001     (A, le plaintext)
+⊕ 0100 1011     (K, la clé)
+-------------
+  0000 1010     (le ciphertext, valeur 10)
+```
+
+3. Déchiffrer, en refaisant exactement la même opération avec la même clé :
+```
+  0000 1010     (le ciphertext)
+⊕ 0100 1011     (K, la clé)
+-------------
+  0100 0001     (65 = A, on est revenu au plaintext)
+```
+
+**Pourquoi XOR seul ne suffit pas.** C'est incassable **uniquement** si la clé est aussi longue que le message, aléatoire, et utilisée **une seule fois** (c'est le **one-time pad**, le seul chiffrement mathématiquement prouvé inviolable). Dès qu'on réutilise une clé courte en boucle, ça se casse :
+- **Known plaintext :** si on connaît un bout du message clair, `P ⊕ C = K` donne directement la clé
+- **Réutilisation de clé :** deux messages chiffrés avec la même clé, `C1 ⊕ C2 = P1 ⊕ P2`, la clé disparaît et l'analyse statistique fait le reste
+
+**En Python :** l'opérateur est `^`.
+```python
+print(1010 ^ 1100)   # attention, ceci est en DECIMAL, pas en binaire
+print(0b1010 ^ 0b1100)  # 6, soit 0110 en binaire. Le prefixe 0b indique du binaire
+print(65 ^ 75)       # 10
+print(10 ^ 75)       # 65, on revient a la valeur de depart
+```
+
+> **Piège Python déjà croisé :** `^` c'est XOR, **ce n'est pas la puissance**. Pour élever à une puissance c'est `**`. `5 ^ 2` donne `7` et non `25`, sans aucun message d'erreur.
+
+---
+
+#### Chiffrement de César
+
+**Le principe :** décaler chaque lettre de l'alphabet d'un nombre fixe de positions. Ce nombre est la clé.
+
+**Exemple, décalage de 3 :**
+
+```
+Alphabet :  A B C D E F G ... W X Y Z
+Décalé  :  D E F G H I J ... Z A B C
+```
+
+Le mot `HELLO` devient `KHOOR` :
+
+| Lettre | Position | +3 | Nouvelle lettre |
+|---|---|---|---|
+| H | 7 | 10 | **K** |
+| E | 4 | 7 | **H** |
+| L | 11 | 14 | **O** |
+| L | 11 | 14 | **O** |
+| O | 14 | 17 | **R** |
+
+**Où le modulo intervient.** Que faire quand on dépasse Z ? On revient au début, et c'est exactement le rôle du `% 26` :
+
+- `X` est en position 23. 23 + 3 = **26**. Or 26 n'existe pas, l'alphabet s'arrête à 25
+- `26 % 26 = 0`, et la position 0 est **A**. Donc `X` devient `A`
+
+**Les formules (avec A = 0, B = 1, ... Z = 25) :**
+- Chiffrer : `C = (P + clé) % 26`
+- Déchiffrer : `P = (C − clé) % 26`
+
+**ROT13, le cas particulier.** Un César avec une clé de 13. Comme 13 + 13 = 26, appliquer ROT13 **deux fois** ramène au message d'origine. La même opération chiffre et déchiffre, comme pour XOR.
+
+**Pourquoi c'est cassé depuis longtemps**
+- **Il n'y a que 25 clés possibles.** Un ordinateur les teste toutes instantanément, un humain en quelques minutes. C'est du **brute-force** trivial
+- **Analyse de fréquence :** en français comme en anglais, la lettre la plus fréquente est le E. Si dans le texte chiffré c'est le H qui domine, la clé est probablement 3. Aucun brute-force nécessaire
+- Il ne masque pas la structure : longueur des mots, lettres répétées, tout reste visible
+
+> **En cyber :** aucune valeur défensive, mais on le croise **constamment en CTF** et dans les challenges d'introduction. Le réflexe : voir un texte qui ressemble à du langage avec des lettres décalées, tester ROT13 puis les 25 décalages. **CyberChef** (outil web) le fait en un clic avec l'opération "ROT13" ou "Caesar Box".
+
+---
 
 > **Alice et Bob** : les deux personnages fictifs qui veulent communiquer en sécurité dans tous les exemples de crypto.
 
@@ -943,6 +1091,14 @@ Scan SYN furtif, détection de versions, sur tous les ports d'une cible.
 - **ARP** : associe une adresse IP à une adresse MAC sur le réseau local.
 - **NAT** : partage d'une seule IP publique par plusieurs machines d'un réseau privé.
 - **TLS/SSL** : protocole qui chiffre les communications (le "S" de HTTPS), assure confidentialité et authenticité.
+- **Modulo (%)** : le reste d'une division entière. `23 % 6 = 5`. Non réversible, donc précieux en crypto. Résultat toujours entre 0 et n−1.
+- **XOR (⊕)** : opération bit à bit qui renvoie 1 si les bits diffèrent. `A ⊕ A = 0`. La même opération chiffre et déchiffre.
+- **Chiffrement de César** : décaler chaque lettre de l'alphabet d'un nombre fixe (la clé). `C = (P + clé) % 26`. Cassé par brute-force (25 clés) ou analyse de fréquence.
+- **ROT13** : un César de clé 13. Appliqué deux fois, il redonne le message d'origine.
+- **One-time pad (masque jetable)** : XOR avec une clé aléatoire aussi longue que le message et utilisée une seule fois. Le seul chiffrement mathématiquement prouvé inviolable.
+- **Analyse de fréquence** : casser un chiffrement en comparant la fréquence des lettres du texte chiffré à celle de la langue (le E domine en français et en anglais).
+- **Known plaintext (clair connu)** : attaque où l'on connaît une partie du message d'origine, ce qui permet de remonter à la clé. Sur du XOR : `P ⊕ C = K`.
+- **CyberChef** : outil web couteau suisse pour encoder, décoder, chiffrer et déchiffrer (base64, ROT13, XOR, hashs...). Réflexe CTF.
 - **IaaS / PaaS / SaaS** : les 3 modèles de service cloud (infrastructure / plateforme / logiciel loués).
 - **Serverless (FaaS)** : exécuter du code sans gérer de serveur (ex : AWS Lambda).
 - **IAM (Identity and Access Management)** : gestion des identités et des droits d'accès dans le cloud.
