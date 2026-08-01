@@ -47,7 +47,8 @@
 |---|---|---|
 | Gobuster | Découvrir des répertoires/pages/fichiers cachés d'un site web par brute-force | Offensive Security Intro |
 | Wireshark | Capturer et analyser le trafic réseau paquet par paquet (fichiers `.pcap` / `.pcapng`) | Networking : Secure Protocols, Wireshark: The Basics |
-| nmap | Scanner les ports et services ouverts d'une cible | Networking |
+| Tcpdump | Capturer et filtrer le trafic réseau en **ligne de commande** (bibliothèque libpcap) | Networking : Tcpdump: The Basics |
+| nmap | Scanner les ports/services ouverts et découvrir les hôtes d'un réseau | Networking : Nmap: The Basics |
 
 ---
 
@@ -695,6 +696,114 @@ Wireshark décode le paquet en le découpant selon le modèle OSI. C'est ce qu'o
 
 ---
 
+### Tcpdump (capture réseau en ligne de commande)
+
+**Définition (entretien) :** Tcpdump est un analyseur de paquets en **ligne de commande**. Il capture le trafic qui passe par une interface réseau et l'affiche ou l'enregistre. C'est l'équivalent CLI de Wireshark, de la même famille (bibliothèque **libpcap**, écrite en C, très stable et rapide depuis la fin des années 80).
+
+**Analogie :** si Wireshark est une caméra de surveillance avec grand écran, Tcpdump est le micro-espion discret posé sur le câble. Pas d'interface, juste le flux brut, mais léger et présent sur presque tous les serveurs Linux.
+
+> **En cyber :** Tcpdump est partout sur les serveurs, là où Wireshark (lourd, graphique) n'est pas installé. Capturer et filtrer en CLI, en SSH, sur une machine sans interface, est indispensable pour diagnostiquer ou analyser une intrusion à distance.
+
+**Capture : quoi écouter, où écrire, combien**
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `tcpdump -i INTERFACE` | Écoute sur une interface (`-i any` = toutes ; `ip a s` liste les interfaces) |
+| `tcpdump -w fichier.pcap` | Enregistre les paquets dans un fichier (à ouvrir ensuite dans Wireshark) |
+| `tcpdump -r fichier.pcap` | Lit les paquets depuis un fichier (pas besoin de sudo pour lire) |
+| `tcpdump -c COUNT` | Capture N paquets puis s'arrête (sinon Ctrl+C) |
+| `tcpdump -n` | N'affiche pas les noms de domaine (garde les IP, plus rapide) |
+| `tcpdump -nn` | Ni noms de domaine, ni noms de ports (80 reste 80, pas "http") |
+| `tcpdump -v` / `-vv` / `-vvv` | De plus en plus de détails par paquet |
+
+> Capturer demande les droits **root** (`sudo`). Lire un fichier, non.
+
+**Filtrer la capture**
+
+| Filtre | Ce qu'il garde |
+|---|---|
+| `host IP` | Trafic vers/depuis une machine (`src host` = source, `dst host` = destination) |
+| `port N` | Trafic sur un port (`src port` / `dst port` pour préciser le sens) |
+| `PROTOCOLE` | `ip`, `ip6`, `tcp`, `udp`, `icmp` |
+
+**Combiner (opérateurs logiques) :** `and` (les deux), `or` (l'un ou l'autre), `not` (sauf ça). Ex : `tcpdump host 1.1.1.1 and tcp`.
+
+**Filtres avancés :** `greater N` / `less N` (taille des paquets) ; `tcp[tcpflags]` pour filtrer sur les **flags TCP** (`tcp-syn`, `tcp-ack`, `tcp-fin`, `tcp-rst`, `tcp-push`). Ex : `tcpdump "tcp[tcpflags] == tcp-syn"`.
+
+**Contrôler l'affichage**
+
+| Commande | Affichage |
+|---|---|
+| `-q` | Court : l'essentiel (IP, ports) |
+| `-e` | Ajoute les adresses MAC (utile pour ARP, DHCP) |
+| `-A` | Contenu en **ASCII** (lisible si texte en clair) |
+| `-xx` | Contenu en **hexadécimal** (marche même si chiffré) |
+| `-X` | Hexadécimal **et** ASCII côte à côte |
+
+**Exemple complet :**
+```
+tcpdump -i eth0 host example.com and tcp port 443 -w https.pcap
+```
+Écoute sur eth0, garde le HTTPS (tcp/443) échangé avec example.com, l'enregistre dans https.pcap.
+
+**Astuce :** `tcpdump -r fichier.pcap <filtre> -n | wc -l` compte les paquets qui matchent (utile pour "combien de paquets font X ?").
+
+---
+
+### Nmap (scanner réseau)
+
+**Définition (entretien) :** Nmap (**Network Mapper**) est un scanner réseau open source (1997). Il répond à deux questions : **quelles machines sont vivantes** sur un réseau, et **quels services (ports) écoutent** dessus. C'est l'outil de reconnaissance numéro un du pentester.
+
+**Analogie :** Nmap fait le tour du quartier pour voir quelles maisons sont habitées (host discovery), puis teste chaque porte et fenêtre de la maison ciblée pour voir lesquelles sont ouvertes (port scanning), et devine qui y habite (OS et versions).
+
+> **En cyber :** c'est la première étape de tout test d'intrusion, la phase de **reconnaissance / énumération**. Chaque port ouvert est une porte d'entrée potentielle. À lancer en `sudo` pour débloquer toutes les fonctions (sinon Nmap est bridé).
+
+**Cibler :** `192.168.0.1-10` (plage), `192.168.0.1/24` (sous-réseau, 256 adresses), `example.thm` (nom d'hôte).
+
+**1. Découverte des hôtes (qui est en ligne)**
+
+| Option | Ce qu'elle fait |
+|---|---|
+| `-sn` | Ping scan : trouve les machines vivantes SANS scanner les ports (discret) |
+| `-sL` | List scan : liste les cibles sans les scanner |
+
+> Sur un réseau **local**, Nmap utilise les requêtes **ARP** ; sur un réseau **distant**, il utilise ICMP + quelques paquets TCP.
+
+**2. Scan de ports (qui écoute)**
+
+| Option | Type de scan |
+|---|---|
+| `-sT` | **Connect scan** : complète le three-way handshake TCP. Bruyant (laisse des logs), dispo sans root |
+| `-sS` | **SYN scan (furtif)** : envoie juste le SYN, ne finit jamais le handshake. Plus discret, nécessite root |
+| `-sU` | **UDP scan** (DNS, DHCP, SNMP, VoIP...) |
+| `-F` | Fast : les 100 ports les plus courants (au lieu de 1000) |
+| `-p-` | **Tous** les ports (1 à 65535). `-p10-1024` pour une plage |
+
+> **SYN vs Connect (question d'entretien) :** le SYN scan est "stealth" car il n'établit jamais la connexion complète, donc l'appli cible ne journalise souvent rien. Le connect scan va au bout du handshake, plus visible.
+
+**3. Détection OS et versions**
+
+| Option | Ce qu'elle fait |
+|---|---|
+| `-O` | Devine le **système d'exploitation** de la cible |
+| `-sV` | Détecte la **version** des services (ex : OpenSSH 8.9) |
+| `-A` | Tout : OS + versions + traceroute |
+| `-Pn` | Traite tous les hôtes comme vivants (scanne même ceux qui ne répondent pas au ping) |
+
+**4. Timing (vitesse vs discrétion)** : `-T0` à `-T5` : paranoid (0), sneaky (1), polite (2), **normal (3, défaut)**, aggressive (4), insane (5). Plus le chiffre est bas, plus c'est lent et discret (pour ne pas déclencher un IDS).
+
+**5. Enregistrer le rapport** : `-oN` (normal), `-oX` (XML), `-oG` (grep-able), `-oA` (les trois d'un coup).
+
+**Exemple type d'un premier scan :**
+```
+sudo nmap -sS -sV -p- 10.10.10.10
+```
+Scan SYN furtif, détection de versions, sur tous les ports d'une cible.
+
+> **À savoir :** sans `sudo`, Nmap bascule automatiquement du SYN scan (`-sS`) au connect scan (`-sT`), car forger un paquet SYN demande les droits root.
+
+---
+
 ### Cloud Security Fundamentals
 
 **Modèles de service cloud (qui gère quoi) :**
@@ -737,6 +846,45 @@ Wireshark décode le paquet en le découpant selon le modèle OSI. C'est ce qu'o
 **Environnement "cloud-like" :** un environnement d'entraînement qui imite un vrai cloud, pour pratiquer les concepts sans compte AWS/Azure réel (ce qu'utilise la room).
 
 > **En cyber (pourquoi ça compte) :** le cloud est partout en entreprise, et le pentest cloud est un domaine en pleine expansion. Les points faibles récurrents : IAM mal configuré, buckets de stockage publics, clés d'accès exposées dans du code, security groups trop permissifs. Le modèle de responsabilité partagée explique pourquoi : le fournisseur sécurise l'infra, mais c'est le client qui laisse souvent des portes ouvertes.
+
+---
+
+### Cryptographie (Cryptography Basics)
+
+**Définition (entretien) :** la cryptographie, c'est la pratique des techniques pour **communiquer de façon sûre en présence d'adversaires**. Elle protège trois choses : la **confidentialité** (personne ne lit), l'**intégrité** (personne ne modifie sans être détecté), l'**authenticité** (on parle bien au bon interlocuteur).
+
+**Analogie :** un message chiffré, c'est une lettre enfermée dans un coffre. Le **cipher** est le modèle de coffre (public, tout le monde connaît la marque), la **clé** est la combinaison (secrète). Sans la combinaison, le coffre reste inviolable même en connaissant la marque.
+
+**Le vocabulaire de base (par cœur pour l'entretien)**
+
+| Terme | Définition |
+|---|---|
+| **Plaintext** | Le message d'origine, lisible (texte, image, fichier...) |
+| **Ciphertext** | Le message chiffré, illisible |
+| **Cipher** | L'algorithme qui transforme plaintext ↔ ciphertext |
+| **Key (clé)** | La suite de bits utilisée pour chiffrer/déchiffrer. Le cipher est public, **la clé est secrète** |
+| **Encryption (chiffrement)** | Plaintext → ciphertext, avec un cipher et une clé |
+| **Decryption (déchiffrement)** | Ciphertext → plaintext, avec la clé |
+
+> **Piège de vocabulaire :** *encryption* = chiffrer, *decryption* = déchiffrer (avec la clé). "Crypter" est un anglicisme à éviter ; "décrypter" = casser **sans** la clé.
+
+**Les deux grandes familles**
+
+| | Symétrique | Asymétrique |
+|---|---|---|
+| **Clé** | La **même** pour chiffrer et déchiffrer | Une **paire** : clé **publique** (chiffre) + clé **privée** (déchiffre) |
+| **Autre nom** | Cryptographie à clé privée | Cryptographie à clé publique |
+| **Force** | Rapide | Résout le problème du partage de clé |
+| **Faiblesse** | Comment transmettre la clé secrètement ? | Plus lente, clés plus grandes |
+| **Exemples** | DES (obsolète), 3DES (déprécié 2019), **AES** (standard 2001 ; clés 128/192/256 bits) | **RSA** (2048 bits min), Diffie-Hellman, **ECC** (clés plus courtes, sécurité égale) |
+
+> **Pour l'entretien :** ne fais jamais confiance à **DES** (clé 56 bits, cassé en 1999). Le standard symétrique actuel est **AES**. L'asymétrique repose sur des problèmes maths faciles dans un sens, quasi impossibles à inverser.
+
+**Deux opérations mathématiques clés**
+- **XOR (⊕)** : renvoie 1 si les bits diffèrent, 0 s'ils sont identiques. Propriétés utiles : `A ⊕ A = 0` et `A ⊕ 0 = A`. D'où `C = P ⊕ K` (chiffrement) et `C ⊕ K = P` (déchiffrement). C'est un chiffrement symétrique de base.
+- **Modulo (%)** : le reste d'une division (`23 % 6 = 5`). **Non réversible** (si `x % 5 = 4`, une infinité de x marchent), ce qui le rend précieux en crypto. Résultat toujours entre 0 et n-1.
+
+> **Alice et Bob** : les deux personnages fictifs qui veulent communiquer en sécurité dans tous les exemples de crypto.
 
 ---
 
