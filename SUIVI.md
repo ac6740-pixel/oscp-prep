@@ -8,7 +8,7 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Terminer le module Networking** : Wireshark: The Basics **terminé**. Enchaîner sur les rooms réseau restantes du module, puis la suite du path (Cryptography / Web selon l'ordre affiché)
+- [ ] **Module Networking terminé** (Wireshark, Tcpdump, Nmap faits). Continuer **Cryptography** : Cryptography Basics fait, enchaîner sur **Public Key Cryptography Basics** puis **Hashing Basics**, ensuite Web
 - [ ] Optionnel, à faire plus tard et pas maintenant : la room **Wireshark: Packet Operations** approfondit l'outil. Utile, mais elle est hors du path Cyber Security 101. Ne pas s'en servir pour retarder Cryptography et Web, qui sont sur le chemin critique
 - [ ] **NOUVEAU : démarrer Python, 1h par semaine, prise sur les 12h.** Pas en plus, dedans. Objectif fin septembre : écrire seul un script de 30 lignes qui lit un fichier et en extrait ce qu'on cherche
 - [ ] Continuer à nourrir le GRIMOIRE.md à chaque nouvelle commande / concept
@@ -29,9 +29,9 @@
 | Windows Fundamentals Part 1-2-3 | fait | 2026-07-09 | GUI, NTFS, System32, comptes, UAC, outils système, cmd |
 | Active Directory Basics | fait | 2026-07-09 | Domaine, DC, OU, groupes, GPO, comptes de domaine, délégation, RDP |
 | Command Line (module 4 : Windows CMD, PowerShell, shells Linux) | fait | 2026-07-23 | cmd approfondi, PowerShell (cmdlets, objets, pipe), shells Linux |
-| Networking (module 5) | en cours | 2026-07-26 | Concepts, Essentials, Core Protocols, Secure Protocols faits. **Wireshark: The Basics terminé** (interface, dissection OSI, navigation, export d'objets, Expert Info, filtrage). Rooms réseau restantes à faire |
+| Networking (module 5) | fait | 2026-08-01 | Concepts, Essentials, Core Protocols, Secure Protocols, Wireshark, **Tcpdump** (capture et filtres en CLI), **Nmap** (host discovery, scans TCP/UDP, OS/versions, timing, formats de sortie) |
 | Cloud Security Fundamentals | fait | 2026-07-23 | Modèles de service (IaaS/PaaS/SaaS), IAM, stockage/exposition, réseau cloud, compute, responsabilité partagée |
-| Cryptography (bases, hashing, John) | a faire | | |
+| Cryptography (bases, hashing, John) | en cours | 2026-08-01 | **Cryptography Basics fait** (symétrique/asymétrique, AES/RSA/ECC, XOR, modulo, vocabulaire). Reste : Public Key Cryptography Basics, Hashing Basics |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
 | **Python : bases** | **a faire** | | **Nouveau. 1h/semaine. Lire un fichier, boucles, conditions, fonctions, argparse** |
