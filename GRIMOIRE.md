@@ -1321,6 +1321,126 @@ Le mot `HELLO` devient `KHOOR` :
 
 ---
 
+### Cryptographie à clé publique (Public Key Cryptography Basics)
+
+**L'idée en une phrase :** l'asymétrique sert surtout à **échanger en sécurité une clé symétrique**, parce que le symétrique est rapide mais on ne sait pas comment se transmettre la clé sans se faire écouter.
+
+**L'analogie du cadenas (à retenir absolument) :** tu veux envoyer un secret à un ami sans que personne ne le lise. Tu lui demandes un **cadenas ouvert** (sa clé publique), lui seul a la **clé du cadenas** (sa clé privée). Tu mets ton message dans une boîte, tu la fermes avec son cadenas, tu l'envoies. Même si on intercepte la boîte, personne ne peut l'ouvrir sauf lui. → cadenas = clé publique, clé du cadenas = clé privée.
+
+**RSA** (le grand classique)
+- Repose sur un problème mathématique simple dans un sens, quasi impossible dans l'autre : **multiplier deux grands nombres premiers est facile, retrouver les deux facteurs d'un énorme nombre est infaisable**.
+- Les variables à connaître pour les CTF : `p` et `q` (deux grands nombres premiers), `n` (leur produit), `e` (exposant public), `d` (exposant privé), `m` (message clair), `c` (message chiffré). **Clé publique = (n, e)**, **clé privée = (n, d)**.
+- En CTF crypto, on te donne souvent quelques-unes de ces valeurs et tu dois casser le chiffrement. Outils : **RsaCtfTool**, **rsatool**.
+
+**Diffie-Hellman (DH)** : échange de clé
+- But : **se mettre d'accord sur un secret commun à travers un canal public**, sans jamais transmettre ce secret.
+- Analogie des peintures : chacun garde une couleur secrète, on mélange avec une couleur publique commune, on s'échange les mélanges, puis on rajoute sa couleur secrète. Les deux arrivent à la même couleur finale, qu'un espion ne peut pas reconstituer.
+- Souvent utilisé **avec** RSA : DH pour l'accord de clé, RSA pour les signatures et l'authentification (empêche l'attaque **man-in-the-middle**).
+
+**SSH et les clés (très pratique en pentest)**
+
+| Élément | À retenir |
+|---|---|
+| `ssh-keygen -t ed25519` | Générer une paire de clés (types : rsa, ecdsa, ed25519...) |
+| `id_ed25519` (ou `id_rsa`) | La clé **privée** : JAMAIS la partager, comme un mot de passe |
+| `id_ed25519.pub` | La clé **publique** : à copier sur le serveur |
+| `~/.ssh/authorized_keys` | Le fichier du serveur qui liste les clés publiques autorisées |
+| `ssh -i cle_privee user@host` | Se connecter en fournissant une clé privée précise |
+| Permissions `600` sur la clé privée | Obligatoire, sinon SSH refuse la clé |
+
+> **En cyber (à connaître) :** trouver une clé privée SSH sur une machine = souvent un accès direct. Laisser sa propre clé publique dans `authorized_keys` = une **backdoor** discrète. Et une clé privée protégée par passphrase se **casse** avec John (`ssh2john` puis John). Une clé SSH est aussi un excellent moyen d'**upgrader un reverse shell** instable en vrai shell.
+
+**Signatures numériques et certificats**
+- **Signature numérique :** on signe avec sa **clé privée**, tout le monde vérifie avec la **clé publique**. Ça prouve l'**authenticité** (c'est bien toi) et l'**intégrité** (le fichier n'a pas changé). En pratique on signe le **hash** du document, pas le document entier.
+- **Certificat :** c'est ce qui prouve l'identité d'un serveur HTTPS. Chaîne de confiance : le certificat est signé par une organisation, validée par une **CA (Certificate Authority)**, elle-même déjà approuvée par ton navigateur/OS → ton navigateur fait confiance au site.
+- **Let's Encrypt** : pour obtenir un certificat TLS **gratuit** pour son propre domaine.
+
+**PGP / GPG**
+- **PGP** (Pretty Good Privacy) : logiciel de chiffrement de fichiers et d'emails. **GPG (GnuPG)** en est la version open source (standard OpenPGP).
+- `gpg --full-gen-key` : générer sa paire de clés. `gpg --import backup.key` : importer une clé. `gpg --decrypt message.gpg` : déchiffrer.
+- En CTF : une clé GPG protégée par passphrase se casse avec **gpg2john** + John.
+
+> **Vocabulaire de fin de room :** **cryptanalyse** = l'étude des méthodes pour casser la crypto sans la clé. **Attaque par brute-force** = tester toutes les clés/mots de passe possibles. **Attaque par dictionnaire** = tester une liste de mots probables (bien plus efficace quand le mot de passe est un mot courant).
+
+---
+
+### Hachage (Hashing Basics)
+
+**Définition (entretien) :** une fonction de hachage prend une entrée de **n'importe quelle taille** et produit une empreinte de **taille fixe** (le *hash* / *digest*). C'est à **sens unique** : impossible (infaisable) de remonter de l'empreinte à l'entrée.
+
+**Analogie :** le hash est le **smoothie** d'un fruit. Facile de mixer un fruit en smoothie (calculer le hash), impossible de reconstituer le fruit d'origine à partir du smoothie (inverser). Et changer un seul ingrédient donne un smoothie de couleur totalement différente.
+
+**Hash ≠ chiffrement ≠ encodage (piège d'entretien classique) :**
+
+| | Réversible ? | Clé ? | But |
+|---|---|---|---|
+| **Hachage** | NON (sens unique) | Non | Intégrité, stockage de mots de passe |
+| **Chiffrement** | Oui, avec la clé | Oui | Confidentialité |
+| **Encodage** (base64...) | Oui, par tous | Non | Compatibilité, transport. **Aucune sécurité** |
+
+**Propriété clé :** le moindre bit changé dans l'entrée change **radicalement** le hash (effet avalanche). Les fichiers `T` et `U` diffèrent d'un seul bit → hashes totalement différents.
+
+**Collision :** deux entrées différentes qui donnent le **même** hash. Inévitable en théorie (**principe des tiroirs** : plus d'entrées possibles que de sorties), mais une bonne fonction rend ça **négligeable**. **MD5 et SHA-1 sont cassés** (on sait fabriquer des collisions), à ne plus utiliser pour la sécurité.
+
+**Algorithmes et tailles de sortie :**
+
+| Algo | Sortie | Statut |
+|---|---|---|
+| **MD5** | 16 octets (128 bits) | Cassé, à éviter |
+| **SHA-1** | 20 octets (160 bits) | Cassé, à éviter |
+| **SHA-256** | 32 octets (256 bits) | OK |
+| **SHA-512** | 64 octets | OK |
+
+> Rappel : le nombre de valeurs possibles = 2^(nombre de bits). 4 bits → 2^4 = 16 valeurs.
+
+**Stockage des mots de passe (le cœur du sujet)**
+- On ne stocke **jamais** un mot de passe en clair. On stocke son **hash**. À la connexion, on hache ce que tu tapes et on compare.
+- **Rainbow table :** une table géante hash → mot de passe, pour retrouver un mot de passe instantanément. C'est pourquoi (CrackStation, Hashes.com fonctionnent ainsi).
+- **Salt (sel) :** une valeur aléatoire **unique par utilisateur**, ajoutée au mot de passe avant hachage. Résultat : deux utilisateurs avec le même mot de passe ont des hashes différents, et les rainbow tables deviennent inutiles. Le salt n'a pas besoin d'être secret.
+- **Bonnes fonctions pour les mots de passe :** **Bcrypt, Scrypt, Argon2, PBKDF2** (lentes exprès, et gèrent le salt automatiquement).
+
+**Reconnaître un hash Linux :** dans `/etc/shadow`, format `$prefix$options$salt$hash`. Le préfixe donne l'algo :
+
+| Préfixe | Algo |
+|---|---|
+| `$y$` | yescrypt (moderne, recommandé) |
+| `$6$` | sha512crypt |
+| `$2b$/$2y$/$2a$` | bcrypt |
+| `$1$` | md5crypt (faible) |
+
+> Windows stocke ses hashes dans la **SAM**, au format **NTLM** (variante de MD4, visuellement identique à MD5 → le contexte fait la différence). Outil d'extraction : **mimikatz**.
+
+**Casser un hash (offensive)**
+
+On ne "déchiffre" pas un hash (c'est irréversible). On le **casse** : on hache des millions de candidats et on compare jusqu'à trouver le même.
+
+**Hashcat** (utilise le GPU, très rapide) :
+```
+hashcat -m <type> -a 0 hash.txt /usr/share/wordlists/rockyou.txt
+```
+- `-m` = type de hash (ex : `0` = MD5, `1000` = NTLM, `3200` = bcrypt, `1400` = SHA-256). La page "Hashcat example hashes" liste tous les codes
+- `-a 0` = mode straight (un mot après l'autre depuis la wordlist)
+
+**John the Ripper** (utilise le CPU, marche partout) :
+```
+john --wordlist=/usr/share/wordlists/rockyou.txt hash.txt
+```
+- Les outils `*2john` extraient un hash crackable depuis un fichier : `ssh2john id_rsa > hash`, `gpg2john`, `zip2john`...
+- `rockyou.txt` (dans `/usr/share/wordlists`) : la wordlist mythique, 14 millions de mots de passe issus d'une vraie fuite.
+
+> **Piège :** cracker un hash sur une VM est lent (pas d'accès au GPU). Pour hashcat, lance-le sur ta **machine hôte** pour profiter du GPU.
+
+**HMAC :** un hash **avec une clé secrète**, qui prouve à la fois l'**intégrité** (le message n'a pas changé) ET l'**authenticité** (l'expéditeur connaît la clé). Formule : `HMAC(K,M) = H((K⊕opad) || H((K⊕ipad) || M))`.
+
+**Encodage (à ne pas confondre) :** transformer des données pour les rendre compatibles/transportables. `base64` est le plus courant :
+```
+echo -n "TryHackMe" | base64        # encoder → VHJ5SGFja01l
+echo "VHJ5SGFja01l" | base64 -d     # décoder → TryHackMe
+```
+Réversible par tout le monde, aucune sécurité. Autres : base32, ASCII, UTF-8/16/32.
+
+---
+
 ## 4. Glossaire (concepts & définitions)
 
 > Mes définitions, avec mes mots.
@@ -1392,6 +1512,23 @@ Le mot `HELLO` devient `KHOOR` :
 - **Bucket** : conteneur de stockage d'objets dans le cloud (ex : AWS S3). Public par erreur = fuite de données.
 - **VPC (Virtual Private Cloud)** : réseau privé isolé dans le cloud.
 - **Responsabilité partagée (shared responsibility)** : le fournisseur sécurise le cloud, le client sécurise ce qu'il met dedans.
+- **Symétrique vs asymétrique** : symétrique = une seule clé secrète (rapide) ; asymétrique = paire clé publique/privée (résout le partage de clé).
+- **RSA** : chiffrement asymétrique fondé sur la difficulté de factoriser un grand nombre. Clé publique (n, e), clé privée (n, d).
+- **Diffie-Hellman** : méthode pour se mettre d'accord sur un secret commun via un canal public, sans le transmettre.
+- **Clé publique / clé privée** : la publique se partage et chiffre ; la privée reste secrète et déchiffre (ou signe).
+- **Signature numérique** : signer avec sa clé privée, vérifier avec la clé publique. Prouve authenticité + intégrité.
+- **Certificat / CA (Certificate Authority)** : prouve l'identité d'un serveur HTTPS via une chaîne de confiance. Let's Encrypt en fournit gratuitement.
+- **PGP / GPG** : chiffrement et signature de fichiers et d'emails (GPG = version open source d'OpenPGP).
+- **Hachage (hash)** : empreinte de taille fixe, à sens unique, d'une donnée. Sert à l'intégrité et au stockage des mots de passe.
+- **Collision** : deux entrées différentes donnant le même hash. MD5 et SHA-1 en sont victimes, donc obsolètes.
+- **Salt (sel)** : valeur aléatoire unique ajoutée à un mot de passe avant hachage, pour neutraliser les rainbow tables.
+- **Rainbow table** : table géante hash → mot de passe pour cracker instantanément les hashs non salés.
+- **MD5 / SHA / NTLM** : algos de hachage (MD5 16 octets et SHA-1 cassés ; SHA-256/512 OK ; NTLM = hash des mots de passe Windows).
+- **John the Ripper / Hashcat** : outils pour casser des hashs (John sur CPU, Hashcat sur GPU). `*2john` extrait un hash d'un fichier (ssh, gpg, zip...).
+- **HMAC** : hash combiné à une clé secrète, prouve intégrité ET authenticité.
+- **Encodage (base64)** : transformer des données pour le transport. Réversible par tous, aucune sécurité (à ne pas confondre avec le chiffrement).
+- **PCI DSS** : norme obligatoire pour manipuler des données de cartes bancaires (chiffrement au repos et en transit).
+- **tcpdump** : capturer et filtrer le trafic réseau en ligne de commande. Le cousin CLI de Wireshark.
 
 ---
 

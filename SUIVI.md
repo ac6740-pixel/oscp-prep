@@ -31,7 +31,7 @@
 | Command Line (module 4 : Windows CMD, PowerShell, shells Linux) | fait | 2026-07-23 | cmd approfondi, PowerShell (cmdlets, objets, pipe), shells Linux |
 | Networking (module 5) | fait | 2026-08-01 | Concepts, Essentials, Core Protocols, Secure Protocols, Wireshark, **Tcpdump** (capture et filtres en CLI), **Nmap** (host discovery, scans TCP/UDP, OS/versions, timing, formats de sortie) |
 | Cloud Security Fundamentals | fait | 2026-07-23 | Modèles de service (IaaS/PaaS/SaaS), IAM, stockage/exposition, réseau cloud, compute, responsabilité partagée |
-| Cryptography (bases, hashing, John) | en cours | 2026-08-01 | **Cryptography Basics fait** (symétrique/asymétrique, AES/RSA/ECC, XOR, modulo, vocabulaire). Reste : Public Key Cryptography Basics, Hashing Basics |
+| Cryptography (bases, hashing, John) | en cours | 2026-08-04 | Cryptography Basics + **Public Key Crypto Basics** (RSA, DH, clés SSH, signatures/certificats, PGP/GPG) + **Hashing Basics** (collisions, salt, John/Hashcat, encodage) faits. Reste la room John the Ripper si dans le path |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
 | **Python : bases** | **a faire** | | **Nouveau. 1h/semaine. Lire un fichier, boucles, conditions, fonctions, argparse** |
