@@ -8,7 +8,8 @@
 
 ## Le cap
 
-- **Objectif final :** sécurité des applications d'IA (protéger les systèmes qui utilisent des LLM et des agents)
+- **Objectif final :** la **sécurité applicative (AppSec)** des applications web, des API et des **intégrations d'IA** (LLM, agents). C'est le profil que le marché appelle AppSec Cloud/IA : sécuriser les applications modernes, avec une spécialité sur celles qui embarquent de l'IA
+- **Culture transverse :** garder une base **défensive et cloud** (comprendre comment une entreprise se protège vraiment), en plus de l'axe offensif/AppSec. Gratuit, déjà amorcé via Cyber Security 101 et le module cloud
 - **Passerelle possible :** sécurité fintech et mobile money, marché UEMOA. Décision au mois 18, pas avant
 - **Démarrage :** fin juin 2026 / **Niveau de départ :** quelques notions, rien de solide
 - **Première certification payante :** CPTS (HackTheBox), visée décembre 2027 à février 2028
@@ -215,6 +216,26 @@ Par ordre de réalisme, et sans illusion :
 ---
 
 ## Historique des décisions
+
+### 5 août 2026 : clarification du positionnement (AppSec) et confirmation du cap
+
+**Contexte :** confronté à une analyse externe "cash" du marché (pentest junior saturé, SOC = réservoir d'emplois, GRC lucratif, AppSec Cloud/IA comme "sweet spot"). Moment de doute et de peur de me tromper de voie.
+
+**Conclusion : aucun changement de cap.** L'analyse externe recommandait exactement le positionnement déjà acté le 26 juillet : ne pas viser le pentest généraliste, se spécialiser en sécurité applicative (Web/API/IA), s'appuyer sur des fondamentaux défensifs et cloud. Deux analyses indépendantes qui convergent, c'est une **confirmation, pas une alarme**.
+
+**Vérités crues actées, pour ne plus douter :**
+- Le vrai obstacle n'est pas la branche choisie, c'est le **profil de départ** : autodidacte, débutant, au Mali, visant du remote international, sans réseau ni diplôme, par-dessus la pharmacie et le trading. Aucune branche ne fait disparaître ça.
+- GRC et SOC ne sont **pas plus accessibles** pour ce profil : le GRC exige expérience, certifs chères et réseau ; le SOC L1 remote international est compétitif et menacé par l'automatisation (déjà écarté le 26 juillet).
+- L'AppSec IA est un profil quasi **senior** : c'est la destination à 2-3 ans, atteinte en passant par les fondamentaux (Web, API, Python) déjà au programme, pas un point de départ.
+
+**Ce qui décide vraiment, plus que la branche :** la régularité, la production publique (portfolio GitHub, écrits, bug bounty), la preuve de compétence, le réseau. Tout est déjà dans cette roadmap.
+
+**Précisions actées :**
+- Positionnement nommé explicitement : **AppSec (sécurité applicative) Web/API, spécialisée IA.**
+- Ordre non négociable : **Web/API d'abord, IA ensuite.** Une application d'IA est une application web/API avec un LLM derrière ; les failles d'IA s'empilent sur les failles web classiques.
+- Ajout transverse : une **culture défensive et cloud**.
+
+**Règle de conduite :** arrêter le "shopping d'avis". Un avis franc n'est pas forcément plus juste. Le plan est solide et plus lucide que celui de la plupart des débutants. Le travail n'est pas de le réinventer à chaque doute, mais de le **TENIR**.
 
 ### 26 juillet 2026 : révision majeure du cap
 
