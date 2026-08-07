@@ -51,6 +51,8 @@
 | Wireshark | Capturer et analyser le trafic réseau paquet par paquet (fichiers `.pcap` / `.pcapng`) | Networking : Secure Protocols, Wireshark: The Basics |
 | Tcpdump | Capturer et filtrer le trafic réseau en **ligne de commande** (bibliothèque libpcap) | Networking : Tcpdump: The Basics |
 | nmap | Scanner les ports/services ouverts et découvrir les hôtes d'un réseau | Networking : Nmap: The Basics |
+| TShark | Analyser un `.pcap` en **ligne de commande** (Wireshark en CLI) : filtres, extraction de champs | Networking : TShark Challenge |
+| John the Ripper | **Cracker des hash** et mots de passe (dictionnaire / brute-force). Jumbo John = version étendue | Cryptography : John the Ripper: The Basics |
 
 ---
 
@@ -1438,6 +1440,91 @@ echo -n "TryHackMe" | base64        # encoder → VHJ5SGFja01l
 echo "VHJ5SGFja01l" | base64 -d     # décoder → TryHackMe
 ```
 Réversible par tout le monde, aucune sécurité. Autres : base32, ASCII, UTF-8/16/32.
+
+---
+
+### John the Ripper (crackage de hash)
+
+**Définition (entretien) :** John the Ripper (ou "John") est un outil de **crackage de mots de passe** par attaque dictionnaire et force brute, compatible avec une énorme variété de types de hash. La version étendue **"Jumbo John"** ajoute les outils de conversion (`zip2john`, `rar2john`, `ssh2john`...), c'est celle qu'on utilise.
+
+**Analogie du blender :** un hash, c'est un smoothie. Facile de mixer des fruits (hacher un mot), impossible de reconstituer les fruits depuis le smoothie (inverser le hash). John ne reconstitue rien : il prend des millions de mots connus, les mixe un par un, et compare chaque smoothie obtenu au smoothie cible. Quand ça correspond, il tient le mot.
+
+**LE point à ne jamais confondre (question piège d'entretien) :**
+
+| | Chiffrement | Hachage |
+|---|---|---|
+| Réversible ? | **Oui**, avec la clé (déchiffrement) | **Non**, jamais (sens unique) |
+| Exemple | HTTPS/TLS (Wireshark sans la clé = illisible) | Mot de passe dans /etc/shadow |
+
+John **ne "déchiffre" pas** un hash (impossible). Il le **casse** : il teste des candidats dans le sens normal jusqu'à retomber sur le même hash. "Décrypter un hash" est un abus de langage. Côté maths : hacher est un problème **facile (P)**, inverser un hash est **infaisable (NP)**.
+
+#### Syntaxe et modes de base
+
+`john [options] [fichier_de_hash]`
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `john --wordlist=/usr/share/wordlists/rockyou.txt hash.txt` | Attaque par dictionnaire (le mode le plus courant). John devine le format seul |
+| `john --format=raw-md5 --wordlist=... hash.txt` | Force un **format précis** (plus fiable que la détection auto) |
+| `john --single --format=... hash.txt` | **Single Crack** : dérive des mots de passe du nom d'utilisateur (word mangling). Fichier au format `user:hash` |
+| `john --show hash.txt` | **Affiche** un mot de passe déjà cassé (lit l'historique `~/.john/john.pot`) |
+
+> **rockyou.txt** : la wordlist de référence, issue du piratage de rockyou.com en 2009. Chemin : `/usr/share/wordlists/rockyou.txt`.
+> **Préfixe `raw-` :** pour un hash standard, il faut souvent `raw-md5`, `raw-sha1`, `raw-sha256`, `raw-sha512`. Pour trouver le bon nom : `john --list=formats | grep -i "md5"`.
+
+#### Le piège de `--show` (rencontré en pratique)
+
+`john --show` **ne casse rien**, il LIT juste l'historique `john.pot`. Lancé avant le crack, il affiche `0 password hashes cracked`. La bonne séquence en 2 temps :
+1. **Casser** : `john --wordlist=rockyou.txt hash.txt` (John affiche le mot de passe et l'enregistre dans john.pot)
+2. **Revoir** : `john --show hash.txt`
+
+> Si tu relances l'attaque sur un hash déjà cassé, John dit `No password hashes left to crack` : il l'a en mémoire (john.pot), utilise `--show`. Rien de cassé, c'est juste sa mémoire.
+
+#### Identifier un hash inconnu
+
+| Longueur (hex) | Type probable |
+|---|---|
+| 32 | MD5, MD4, **ou NTLM** |
+| 40 | SHA-1 |
+| 64 | SHA-256 |
+| 128 | SHA-512 |
+
+Outils : **hash-identifier** (`python3 hash-id.py`) ou **nth** (Name That Hash). Si un hash de 32 échoue en `raw-md5`, tester `NT` (NTLM) ou `raw-md4`.
+
+#### Cas d'usage à connaître
+
+**Windows (NTLM) :** format `NT`.
+```
+john --format=NT --wordlist=rockyou.txt ntlm.txt
+```
+Les hash NTLM se récupèrent dans la base SAM ou NTDS.dit (via Mimikatz).
+
+**Linux (/etc/shadow) :** combiner d'abord `/etc/passwd` et `/etc/shadow` avec `unshadow` :
+```
+unshadow passwd.txt shadow.txt > unshadowed.txt
+john --format=sha512crypt --wordlist=rockyou.txt unshadowed.txt
+```
+> **sha512crypt (`$6$`) ≠ raw-sha512.** Le `sha512crypt` de /etc/shadow (commence par `$6$`) a un **sel** et fait **5000 itérations**, donc LENT à cracker. Le `raw-sha512` (empreinte de fichier) est sans sel, 1 tour, rapide. Sur hashes.com, "SHA512 (Unix)" = sha512crypt, c'est le même. Distinction classique d'entretien.
+
+**Custom rules :** définies dans `john.conf`. Exploitent la prévisibilité des mots de passe "complexes" (ex : `Polopassword1!`). Modifiers : `Az` (ajoute à la fin), `A0` (au début), `c` (majuscule). Appel : `--rule=NomRegle`.
+
+#### Le pattern universel `X2john` (le plus important)
+
+Pour cracker un fichier protégé, John le **convertit en hash**, puis on crack ce hash normalement. Toujours le même schéma :
+```
+<outil>2john le_fichier > hash.txt
+john --wordlist=rockyou.txt hash.txt
+```
+
+| Outil | Pour cracker |
+|---|---|
+| `zip2john fichier.zip > hash.txt` | Un ZIP protégé par mot de passe |
+| `rar2john fichier.rar > hash.txt` | Une archive RAR |
+| `ssh2john id_rsa > hash.txt` | La passphrase d'une clé privée SSH |
+
+> Si `ssh2john` n'est pas trouvé : `python3 /opt/john/ssh2john.py id_rsa > hash.txt`.
+
+> **En cyber :** après une intrusion, on dump les hash (SAM, /etc/shadow) et on les crack **hors ligne** pour récupérer des mots de passe, souvent réutilisés ailleurs (mouvement latéral). Un `id_rsa` ou une archive protégée trouvés sur une cible se cassent avec John.
 
 ---
 
