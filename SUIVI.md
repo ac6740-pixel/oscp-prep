@@ -8,7 +8,7 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Module Networking terminé** (Wireshark, Tcpdump, Nmap faits). Continuer **Cryptography** : Cryptography Basics fait, enchaîner sur **Public Key Cryptography Basics** puis **Hashing Basics**, ensuite Web
+- [ ] **Modules Networking (5) et Cryptography (6) terminés.** On attaque le **module 7 : Exploitation Basics** (déjà entamé, ~41% sur Metasploit). Finir Metasploit: Exploitation, puis Meterpreter, puis Blue
 - [ ] Optionnel, à faire plus tard et pas maintenant : la room **Wireshark: Packet Operations** approfondit l'outil. Utile, mais elle est hors du path Cyber Security 101. Ne pas s'en servir pour retarder Cryptography et Web, qui sont sur le chemin critique
 - [ ] **NOUVEAU : démarrer Python, 1h par semaine, prise sur les 12h.** Pas en plus, dedans. Objectif fin septembre : écrire seul un script de 30 lignes qui lit un fichier et en extrait ce qu'on cherche
 - [ ] Continuer à nourrir le GRIMOIRE.md à chaque nouvelle commande / concept
@@ -31,7 +31,8 @@
 | Command Line (module 4 : Windows CMD, PowerShell, shells Linux) | fait | 2026-07-23 | cmd approfondi, PowerShell (cmdlets, objets, pipe), shells Linux |
 | Networking (module 5) | fait | 2026-08-01 | Concepts, Essentials, Core Protocols, Secure Protocols, Wireshark, **Tcpdump** (capture et filtres en CLI), **Nmap** (host discovery, scans TCP/UDP, OS/versions, timing, formats de sortie) |
 | Cloud Security Fundamentals | fait | 2026-07-23 | Modèles de service (IaaS/PaaS/SaaS), IAM, stockage/exposition, réseau cloud, compute, responsabilité partagée |
-| Cryptography (bases, hashing, John) | en cours | 2026-08-04 | Cryptography Basics + **Public Key Crypto Basics** (RSA, DH, clés SSH, signatures/certificats, PGP/GPG) + **Hashing Basics** (collisions, salt, John/Hashcat, encodage) faits. Reste la room John the Ripper si dans le path |
+| Cryptography (module 6) | fait | 2026-08-06 | Cryptography Basics + Public Key Crypto Basics (RSA, DH, clés SSH, signatures/certificats, PGP/GPG) + Hashing Basics (collisions, salt, encodage) + **John the Ripper** (dictionnaire, formats, unshadow, X2john, NTLM/shadow) |
+| Exploitation Basics (module 7) | en cours | 2026-08-06 | Metasploit (framework d'exploitation). Moniker Link + Metasploit: Introduction faits, Metasploit: Exploitation en cours (~41%). Reste Meterpreter, Blue |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
 | **Python : bases** | **a faire** | | **Nouveau. 1h/semaine. Lire un fichier, boucles, conditions, fonctions, argparse** |
