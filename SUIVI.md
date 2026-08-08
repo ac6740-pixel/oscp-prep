@@ -10,8 +10,8 @@
 
 - [ ] **Modules Networking (5) et Cryptography (6) terminés.** On attaque le **module 7 : Exploitation Basics** (déjà entamé, ~41% sur Metasploit). Finir Metasploit: Exploitation, puis Meterpreter, puis Blue
 - [ ] Optionnel, à faire plus tard et pas maintenant : la room **Wireshark: Packet Operations** approfondit l'outil. Utile, mais elle est hors du path Cyber Security 101. Ne pas s'en servir pour retarder Cryptography et Web, qui sont sur le chemin critique
-- [ ] **NOUVEAU : démarrer Python, 1h par semaine, prise sur les 12h.** Pas en plus, dedans. Objectif fin septembre : écrire seul un script de 30 lignes qui lit un fichier et en extrait ce qu'on cherche
-- [ ] Continuer à nourrir le GRIMOIRE.md à chaque nouvelle commande / concept
+- [ ] **Python : les bases sont acquises** (room Python Basics terminée). L'heure hebdomadaire continue, mais elle passe de l'apprentissage à la **pratique** : réécrire `shipping.py` et `bitcoin.py` de mémoire, puis écrire un script qui lit un fichier et filtre les lignes. Objectif fin septembre inchangé : 30 lignes, seul, sans aide. Voir la section "À faire ensuite" de GRIMOIRE-PYTHON.md
+- [ ] Continuer à nourrir **GRIMOIRE.md** (outils et systèmes) et **GRIMOIRE-PYTHON.md** (code) à chaque nouveauté
 
 > Cette section indique TOUJOURS la prochaine chose concrète à faire. On la met à jour ensemble en fin de session.
 
@@ -35,7 +35,7 @@
 | Exploitation Basics (module 7) | en cours | 2026-08-06 | Metasploit (framework d'exploitation). Moniker Link + Metasploit: Introduction faits, Metasploit: Exploitation en cours (~41%). Reste Meterpreter, Blue |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
-| **Python : bases** | **a faire** | | **Nouveau. 1h/semaine. Lire un fichier, boucles, conditions, fonctions, argparse** |
+| **Python : bases** | **fait** | 2026-08-02 | Room **Python Basics** terminée : variables, types, opérateurs, if/elif/else, boucles while et for, fonctions, fichiers, imports. Projets `shipping.py` et `bitcoin.py` écrits. Fiche complète dans **GRIMOIRE-PYTHON.md**. Reste à travailler : `argparse` et l'écriture de scripts autonomes |
 | **Examen SEC1** | a faire | | Jalon de fin d'Étape 1 |
 
 > Statuts : "a faire" / "en cours" / "fait". Aligner la liste sur ce que MON interface TryHackMe affiche.
@@ -143,6 +143,11 @@ Détail complet dans ROADMAP.md.
 - Filtrer sans écrire de requête (Apply as Filter, Prepare as Filter, Conversation Filter, Apply as Column, Follow Stream)
 - Distinguer capture filter (ce qui est enregistré, irréversible) et display filter (ce qui est affiché, réversible)
 - Lire l'Expert Info et ses 4 sévérités (Chat, Note, Warn, Error) en sachant que ce sont des suggestions, pas des verdicts
+- Écrire un programme Python simple : variables, types, opérateurs, conditions, boucles
+- Écrire une fonction avec paramètres et valeur de retour (`def`, `return`), et distinguer `return` de `print`
+- Lire et écrire un fichier en Python (`open`, `read`, `readlines`, `write`, `with`)
+- Importer une bibliothèque et installer un paquet externe avec `pip`
+- Lire un message d'erreur Python et savoir où chercher selon son type (SyntaxError, NameError, TypeError...)
 - Calculer un modulo à la main et expliquer pourquoi il n'est pas réversible
 - Poser une opération XOR bit à bit et s'en servir pour chiffrer puis déchiffrer avec la même clé
 - Expliquer pourquoi XOR seul est faible (réutilisation de clé, clair connu) et ce qu'est un one-time pad
