@@ -19,15 +19,49 @@
 
 ---
 
-## Sommaire
+## Sommaire (index cliquable)
 
-1. Méthodologie (workflow d'un test d'intrusion)
-2. Outils
-3. Commandes et systèmes (Linux, Windows, Active Directory)
-4. Glossaire (concepts & définitions)
-5. Techniques par thème
-6. Astuces, pièges, à retenir
-7. Liens utiles
+> **Sur GitHub, y compris sur téléphone :** clique sur un titre ci-dessous, ça te téléporte directement à la fiche. Pour chercher un mot précis (une commande, un concept), utilise le menu du navigateur **"Rechercher dans la page"** sur mobile, ou **Ctrl+F** sur ordinateur.
+
+**Les grandes parties**
+
+1. [Méthodologie](#1-méthodologie-workflow-dun-test-dintrusion)
+2. [Outils (tableau récap)](#2-outils)
+3. [Commandes et systèmes](#3-commandes-par-outil) — le gros morceau, détaillé juste en dessous
+4. [Glossaire](#4-glossaire-concepts--définitions)
+5. [Techniques par thème](#5-techniques-par-thème)
+6. [Astuces, pièges, à retenir](#6-astuces-pièges-à-retenir)
+7. [Liens utiles](#7-liens-utiles)
+
+**Les fiches (partie 3), par thème**
+
+*Bases et systèmes*
+- [Comment se construit une commande](#comment-se-construit-une-commande-à-lire-avant-tout-le-reste)
+- [Gobuster](#gobuster)
+- [Commandes Linux](#commandes-linux-linux-fundamentals-parts-1-à-3)
+- [Windows](#windows-windows-fundamentals-1-2-3)
+- [Active Directory](#active-directory-ad-basics)
+- [Windows / AD : compléments](#windows--active-directory--compléments-débogage-en-conditions-réelles)
+- [Ligne de commande (cmd, PowerShell, shell)](#ligne-de-commande--cmd-powershell-shell-linux-command-line-module-4)
+
+*Réseau*
+- [Networking / Réseau](#networking--réseau-module-5)
+- [Wireshark](#wireshark-analyse-et-déchiffrement-de-trafic)
+- [Tcpdump](#tcpdump-capture-réseau-en-ligne-de-commande)
+- [Nmap](#nmap-scanner-réseau)
+
+*Cloud et cryptographie*
+- [Cloud Security Fundamentals](#cloud-security-fundamentals)
+- [Cryptographie (bases)](#cryptographie-cryptography-basics)
+- [Cryptographie à clé publique](#cryptographie-à-clé-publique-public-key-cryptography-basics)
+- [Hachage](#hachage-hashing-basics)
+- [John the Ripper](#john-the-ripper-crackage-de-hash)
+
+*Exploitation (module 7)*
+- [Moniker Link (CVE-2024-21413)](#moniker-link-cve-2024-21413)
+- [Metasploit](#metasploit-le-framework-dexploitation)
+
+> Cet index grandit avec le grimoire : à chaque nouvelle fiche, on ajoute sa ligne ici.
 
 ---
 
