@@ -8,7 +8,8 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Modules Networking (5) et Cryptography (6) terminés.** On attaque le **module 7 : Exploitation Basics** (déjà entamé, ~41% sur Metasploit). Finir Metasploit: Exploitation, puis Meterpreter, puis Blue
+- [ ] **Module 7 Exploitation Basics terminé** (Metasploit, Meterpreter, salle Blue / EternalBlue). Enchaîner sur le **module 8 : Web** (fonctionnement du web, bases des applis web, SQL). C'est le chemin critique vers SEC1 et le coeur de l'objectif sécurité IA
+- [ ] Ne PAS partir sur "Python for Pentesters" maintenant : hors du path Cyber Security 101, à garder pour la Phase 2
 - [ ] Optionnel, à faire plus tard et pas maintenant : la room **Wireshark: Packet Operations** approfondit l'outil. Utile, mais elle est hors du path Cyber Security 101. Ne pas s'en servir pour retarder Cryptography et Web, qui sont sur le chemin critique
 - [ ] **Python : les bases sont acquises** (room Python Basics terminée). L'heure hebdomadaire continue, mais elle passe de l'apprentissage à la **pratique** : réécrire `shipping.py` et `bitcoin.py` de mémoire, puis écrire un script qui lit un fichier et filtre les lignes. Objectif fin septembre inchangé : 30 lignes, seul, sans aide. Voir la section "À faire ensuite" de GRIMOIRE-PYTHON.md
 - [ ] Continuer à nourrir **GRIMOIRE.md** (outils et systèmes) et **GRIMOIRE-PYTHON.md** (code) à chaque nouveauté
@@ -32,7 +33,7 @@
 | Networking (module 5) | fait | 2026-08-01 | Concepts, Essentials, Core Protocols, Secure Protocols, Wireshark, **Tcpdump** (capture et filtres en CLI), **Nmap** (host discovery, scans TCP/UDP, OS/versions, timing, formats de sortie) |
 | Cloud Security Fundamentals | fait | 2026-07-23 | Modèles de service (IaaS/PaaS/SaaS), IAM, stockage/exposition, réseau cloud, compute, responsabilité partagée |
 | Cryptography (module 6) | fait | 2026-08-06 | Cryptography Basics + Public Key Crypto Basics (RSA, DH, clés SSH, signatures/certificats, PGP/GPG) + Hashing Basics (collisions, salt, encodage) + **John the Ripper** (dictionnaire, formats, unshadow, X2john, NTLM/shadow) |
-| Exploitation Basics (module 7) | en cours | 2026-08-06 | Metasploit (framework d'exploitation). Moniker Link + Metasploit: Introduction faits, Metasploit: Exploitation en cours (~41%). Reste Meterpreter, Blue |
+| Exploitation Basics (module 7) | fait | 2026-08-12 | Moniker Link (CVE-2024-21413), Metasploit (framework, modules, sessions), **Meterpreter** (sysinfo, ps, migrate, hashdump, shell, search/loot), salle **Blue / EternalBlue MS17-010** (scan nmap + script vuln, exploitation, migration, hashdump, crackage NTLM, flags). Playbook Blue complet dans GRIMOIRE.md |
 | Web (fonctionnement, bases appli web, SQL) | a faire | | |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
 | **Python : bases** | **fait** | 2026-08-02 | Room **Python Basics** terminée : variables, types, opérateurs, if/elif/else, boucles while et for, fonctions, fichiers, imports. Projets `shipping.py` et `bitcoin.py` écrits. Fiche complète dans **GRIMOIRE-PYTHON.md**. Reste à travailler : `argparse` et l'écriture de scripts autonomes |
@@ -143,6 +144,13 @@ Détail complet dans ROADMAP.md.
 - Filtrer sans écrire de requête (Apply as Filter, Prepare as Filter, Conversation Filter, Apply as Column, Follow Stream)
 - Distinguer capture filter (ce qui est enregistré, irréversible) et display filter (ce qui est affiché, réversible)
 - Lire l'Expert Info et ses 4 sévérités (Chat, Note, Warn, Error) en sachant que ce sont des suggestions, pas des verdicts
+- Mener une chaîne d'exploitation complète avec Metasploit : scan, recherche de module, réglage (RHOSTS/LHOST), exploit
+- Identifier la vulnérabilité d'une cible avec `nmap --script vuln` et compter les ports ouverts sous un seuil
+- Utiliser Meterpreter en post-exploitation : sysinfo, ps, migrate, hashdump, shell, search/download
+- Comprendre et exécuter l'attaque EternalBlue (MS17-010) sur SMBv1, de bout en bout
+- Extraire les hash NTLM (hashdump), isoler le NTHash et le casser hors ligne avec John (`--format=NT`)
+- Savoir où Windows range les mots de passe (base SAM, lsass.exe) et où un attaquant fouille (Documents, Desktop, Downloads)
+- Distinguer les commandes selon le contexte : `cat` en Meterpreter, `type` en cmd.exe
 - Écrire un programme Python simple : variables, types, opérateurs, conditions, boucles
 - Écrire une fonction avec paramètres et valeur de retour (`def`, `return`), et distinguer `return` de `print`
 - Lire et écrire un fichier en Python (`open`, `read`, `readlines`, `write`, `with`)
@@ -160,6 +168,7 @@ Détail complet dans ROADMAP.md.
 
 | Date | Note |
 |---|---|
+| 2026-08-12 | **Module 7 Exploitation Basics terminé.** Grimoire enrichi à partir des notes de session (dont un doc de synthèse Gemini, relu et corrigé, pas recopié) : fiche **Meterpreter** (reconnaissance, fichiers, élévation, session), fiche **migrate** (règle de choix du processus, pas le PID), et un **playbook complet de la salle Blue** en 7 étapes (scan nmap + comptage de ports + script vuln, exploitation EternalBlue, migration, hashdump, crackage, emplacements des flags). 10 entrées de glossaire (Meterpreter, EternalBlue, SMB, base SAM, lsass, hashdump, migrate, NTHash, loot). Corrections apportées au doc Gemini : le PID de migration n'est pas une donnée à mémoriser (il change à chaque boot), et les valeurs de mots de passe/flags ne sont pas stockées (méthode oui, réponses non). |
 | 2026-08-01 | **Grimoire, passe complète sur les exemples de commandes.** Revue du fichier du début à la fin : les concepts étaient bons mais Nmap, Tcpdump, cmd et PowerShell n'avaient aucun exemple copiable, seulement des tableaux "option → ce qu'elle fait". Ajouts : une section **"Comment se construit une commande"** en tête de la section 3 (les 4 règles de placement, dont "la cible va toujours à la fin" et "l'ordre des options n'a aucune importance"), une **anatomie visuelle** pour nmap et tcpdump, une **colonne Exemple complet** sur tous les tableaux de commandes, et deux blocs **"Recettes prêtes à copier"** (8 commandes nmap, 9 commandes tcpdump) dans l'ordre réel d'utilisation. Grimoire passé de 1147 à 1433 lignes. |
 | 2026-08-01 | **Grimoire, section Cryptographie complétée.** Relecture de la fiche écrite dans la journée : vocabulaire et familles de chiffrement corrects, mais modulo réduit à un seul exemple, XOR sans aucun exemple concret, et chiffrement de César totalement absent. Ajout de trois sous-fiches détaillées (modulo avec méthode de calcul et tableau d'exemples, XOR avec table de vérité et chiffrement complet d'une lettre en binaire, César avec formules, exemple HELLO vers KHOOR et méthodes de cassage). 9 entrées de glossaire ajoutées (modulo, XOR, César, ROT13, one-time pad, analyse de fréquence, known plaintext, CyberChef). |
 | 2026-07-26 | **Room Wireshark: The Basics terminée.** Grimoire enrichi : section Wireshark passée de "filtres et déchiffrement TLS" à une référence complète (interface, dissection OSI en 7 couches, navigation et recherche, marquage et commentaires, export de paquets et d'objets, Expert Info, les 6 méthodes de filtrage au clic droit, capture filter vs display filter, pièges). Wireshark et nmap ajoutés au tableau des outils. |
