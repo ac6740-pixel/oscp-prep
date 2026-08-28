@@ -261,6 +261,7 @@ Le **pipe** `|` envoie la sortie d'une commande dans une autre : `cat access.log
 
 > En cyber : `ssh` sert au mouvement latéral ; `wget` + `python3 -m http.server` servent à transférer ses outils sur la cible ou à exfiltrer des fichiers.
 > **`wget` vs `curl` (à ne pas confondre) :** `wget URL` **télécharge** un fichier (puis `cat` pour le lire) ; **`curl URL` AFFICHE** directement le contenu dans le terminal. Pour lire un répertoire trouvé par Gobuster (ex : y trouver un nom, un texte, une réponse d'API), c'est **`curl http://IP/chemin`** ou le navigateur. Options utiles : `curl -s` (silencieux), `curl -I` (juste les en-têtes), `curl -L` (suivre les redirections).
+> **Piège du `301 Moved Permanently` :** si `curl` d'un répertoire renvoie un `301` vers la même adresse avec un `/` final, c'est qu'il manque le slash (Apache redirige les répertoires vers leur version avec `/`). Solution : ajoute le slash (`curl http://IP/dossier/`) ou laisse `-L` suivre. Même logique que le `-r` de Gobuster.
 
 **Utilisateurs et permissions :**
 
