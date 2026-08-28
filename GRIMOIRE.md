@@ -2062,6 +2062,7 @@ nikto -h http://IP:PORT/manager/html -id utilisateur:motdepasse
 - `-o rapport.txt` : sauvegarder le rapport
 
 **Lire la sortie :** chaque ligne qui commence par `+` est une **trouvaille**. Nikto y liste les fichiers découverts, les en-têtes manquants, les **fichiers de documentation**, les versions vulnérables. Pour une question du type "combien de fichiers de documentation", compte les lignes `+` qui pointent vers de la doc (souvent sous `/docs/`).
+> **Version du serveur :** la ligne `+ Server:` donne la bannière/version du serveur web. Ex : `+ Server: Apache-Coyote/1.1` → la réponse est `Apache-Coyote/1.1`.
 
 > **En cyber :** Nikto brille sur une appli comme le **Manager de Tomcat**. Il révèle les fichiers de doc, les exemples et les chemins par défaut qui trahissent la version et ouvrent des pistes (déploiement d'un `.war` malveillant pour obtenir un shell).
 
