@@ -8,7 +8,7 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Module 7 Exploitation Basics terminé** (Metasploit, Meterpreter, salle Blue / EternalBlue). Enchaîner sur le **module 8 : Web** (fonctionnement du web, bases des applis web, SQL). C'est le chemin critique vers SEC1 et le coeur de l'objectif sécurité IA
+- [ ] **Module 8 Web terminé** (Web App Basics, JS, SQL/SQLi/SQLMap, API, Burp, Hydra, Shells). Il reste **Solutions de sécurité** pour boucler Cyber Security 101, puis l'examen **SEC1**. C'est le dernier module avant le jalon
 - [ ] Ne PAS partir sur "Python for Pentesters" maintenant : hors du path Cyber Security 101, à garder pour la Phase 2
 - [ ] Optionnel, à faire plus tard et pas maintenant : la room **Wireshark: Packet Operations** approfondit l'outil. Utile, mais elle est hors du path Cyber Security 101. Ne pas s'en servir pour retarder Cryptography et Web, qui sont sur le chemin critique
 - [ ] **Python : les bases sont acquises** (room Python Basics terminée). L'heure hebdomadaire continue, mais elle passe de l'apprentissage à la **pratique** : réécrire `shipping.py` et `bitcoin.py` de mémoire, puis écrire un script qui lit un fichier et filtre les lignes. Objectif fin septembre inchangé : 30 lignes, seul, sans aide. Voir la section "À faire ensuite" de GRIMOIRE-PYTHON.md
@@ -34,7 +34,7 @@
 | Cloud Security Fundamentals | fait | 2026-07-23 | Modèles de service (IaaS/PaaS/SaaS), IAM, stockage/exposition, réseau cloud, compute, responsabilité partagée |
 | Cryptography (module 6) | fait | 2026-08-06 | Cryptography Basics + Public Key Crypto Basics (RSA, DH, clés SSH, signatures/certificats, PGP/GPG) + Hashing Basics (collisions, salt, encodage) + **John the Ripper** (dictionnaire, formats, unshadow, X2john, NTLM/shadow) |
 | Exploitation Basics (module 7) | fait | 2026-08-12 | Moniker Link (CVE-2024-21413), Metasploit (framework, modules, sessions), **Meterpreter** (sysinfo, ps, migrate, hashdump, shell, search/loot), salle **Blue / EternalBlue MS17-010** (scan nmap + script vuln, exploitation, migration, hashdump, crackage NTLM, flags). Playbook Blue complet dans GRIMOIRE.md |
-| Web (fonctionnement, bases appli web, SQL) | a faire | | |
+| Web (module 8) | fait | 2026-08-28 | Web App Basics + JS Essentials, SQL Fundamentals + SQLi + SQLMap, Web Services/API, Burp Suite, Hydra, Shells (reverse/bind + stabilisation TTY). Grimoire enrichi, section complète orientée entretien |
 | Solutions de sécurité (firewall, IDS...) | a faire | | |
 | **Python : bases** | **fait** | 2026-08-02 | Room **Python Basics** terminée : variables, types, opérateurs, if/elif/else, boucles while et for, fonctions, fichiers, imports. Projets `shipping.py` et `bitcoin.py` écrits. Fiche complète dans **GRIMOIRE-PYTHON.md**. Reste à travailler : `argparse` et l'écriture de scripts autonomes |
 | **Examen SEC1** | a faire | | Jalon de fin d'Étape 1 |
