@@ -2042,6 +2042,28 @@ hydra -l admin -P rockyou.txt CIBLE http-post-form "/login.php:user=^USER^&pass=
 | Le shell casse la commande | `&` interprété par le terminal | Entourer tout le bloc du formulaire de `"..."` |
 | Blocage d'IP (rate-limiting) | Trop de threads | Réduire : `-t 1` |
 
+#### Nikto (scanner de vulnérabilités web)
+
+**Ce que c'est :** un scanner qui teste automatiquement un serveur web contre des milliers de problèmes connus (fichiers dangereux, versions obsolètes, configs par défaut, fichiers de documentation, répertoires sensibles). Très **bruyant** (facile à détecter), mais rapide pour un premier état des lieux.
+
+**Syntaxe de base :**
+```
+nikto -h http://IP:PORT
+```
+
+**Avec un chemin précis ET des identifiants (authentification HTTP basique) :**
+```
+nikto -h http://IP:PORT/manager/html -id utilisateur:motdepasse
+```
+- `-h` : la cible (host + port + chemin)
+- `-id user:pass` : les **identifiants** pour passer l'authentification. Indispensable quand la zone est protégée (ex : le **Manager de Tomcat**, protégé par login)
+- `-p PORT` : préciser le port s'il n'est pas dans l'URL
+- `-o rapport.txt` : sauvegarder le rapport
+
+**Lire la sortie :** chaque ligne qui commence par `+` est une **trouvaille**. Nikto y liste les fichiers découverts, les en-têtes manquants, les **fichiers de documentation**, les versions vulnérables. Pour une question du type "combien de fichiers de documentation", compte les lignes `+` qui pointent vers de la doc (souvent sous `/docs/`).
+
+> **En cyber :** Nikto brille sur une appli comme le **Manager de Tomcat**. Il révèle les fichiers de doc, les exemples et les chemins par défaut qui trahissent la version et ouvrent des pistes (déploiement d'un `.war` malveillant pour obtenir un shell).
+
 #### Shells : reverse, bind et stabilisation TTY
 
 **La différence (question d'entretien classique) :**
