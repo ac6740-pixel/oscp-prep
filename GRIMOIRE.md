@@ -256,9 +256,11 @@ Le **pipe** `|` envoie la sortie d'une commande dans une autre : `cat access.log
 | `ssh` | Se connecter à une machine distante (chiffré) | `ssh user@10.10.10.10` |
 | `scp` | Copier un fichier via SSH entre deux machines | `scp fichier user@ip:/tmp/` |
 | `wget` | Télécharger un fichier depuis le web | `wget http://ip:8000/.flag.txt` |
+| `curl` | LIRE le contenu d'une page ou d'un endpoint web dans le terminal | `curl http://IP/guidelines` |
 | `python3 -m http.server` | Lancer un mini serveur web pour partager des fichiers | `python3 -m http.server 8000` |
 
-> En cyber : `ssh` sert au mouvement latéral ; `wget` + `python3 -m http.server` servent à transférer ses outils sur la cible ou à exfiltrer des fichiers. Rappel : `wget` télécharge, il faut ensuite `cat` pour LIRE le contenu.
+> En cyber : `ssh` sert au mouvement latéral ; `wget` + `python3 -m http.server` servent à transférer ses outils sur la cible ou à exfiltrer des fichiers.
+> **`wget` vs `curl` (à ne pas confondre) :** `wget URL` **télécharge** un fichier (puis `cat` pour le lire) ; **`curl URL` AFFICHE** directement le contenu dans le terminal. Pour lire un répertoire trouvé par Gobuster (ex : y trouver un nom, un texte, une réponse d'API), c'est **`curl http://IP/chemin`** ou le navigateur. Options utiles : `curl -s` (silencieux), `curl -I` (juste les en-têtes), `curl -L` (suivre les redirections).
 
 **Utilisateurs et permissions :**
 
