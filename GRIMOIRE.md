@@ -2212,6 +2212,8 @@ export TERM=xterm
 ## 6. Astuces, pièges, à retenir
 
 - Toujours bien ÉNUMÉRER avant d'attaquer. Une grande partie du pentest, c'est de l'énumération patiente.
+- **Format de réponse (TryHackMe/HackTheBox), le piège qui fait perdre 20 min :** quand une réponse "correcte" est refusée, ce n'est presque jamais l'info qui est fausse, c'est le **format**. Réflexes, dans l'ordre : (1) recopier la chaîne EXACTE ; (2) **traquer l'espace en trop en fin de ligne** (le piège n°1 quand on copie depuis le terminal) ; (3) respecter la casse ; (4) cliquer sur l'**indice (💡)** à côté du champ, il révèle le format attendu (nombre de mots/caractères).
+- **Nom + version d'un logiciel :** c'est la chaîne de la colonne **VERSION** de `nmap -sV`, recopiée mot pour mot (ex : `Apache Tomcat/Coyote JSP engine 1.1`). Le nom du service ET son numéro forment la réponse.
 - (à enrichir au fil des galères)
 
 ---
