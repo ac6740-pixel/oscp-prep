@@ -2057,6 +2057,7 @@ nikto -h http://IP:PORT/manager/html -id utilisateur:motdepasse
 ```
 - `-h` : la cible (host + port + chemin)
 - `-id user:pass` : les **identifiants** pour passer l'authentification. Indispensable quand la zone est protégée (ex : le **Manager de Tomcat**, protégé par login)
+  - **Piège vicieux :** avec de **faux** identifiants (ou le placeholder `utilisateur:motdepasse` laissé tel quel), la zone protégée renvoie `401` et Nikto ne scanne que le contenu **public** → sortie incomplète et comptages faux. Mets TOUJOURS les vrais identifiants trouvés, sinon tu comptes sur une sortie tronquée.
 - `-p PORT` : préciser le port s'il n'est pas dans l'URL
 - `-o rapport.txt` : sauvegarder le rapport
 
