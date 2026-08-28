@@ -75,6 +75,28 @@
 4. **Post-exploitation** : élévation de privilèges, persistance, mouvement latéral.
 5. **Reporting** : documenter tout ce qui a été fait et trouvé.
 
+### Que faire face à... (l'index anti-blocage)
+
+> Le réflexe quand tu es bloqué : trouve ta situation dans ce tableau, il te route vers le bon outil (détaillé plus bas dans le grimoire). Les `(à documenter)` sont les prochaines fiches à ajouter, note-les au fil de tes galères.
+
+| Situation | Réflexe / outil |
+|---|---|
+| Un serveur web ouvert | `gobuster dir` (répertoires cachés) + `nikto` (vulns) + `curl`/navigateur (lire) + regarder le code source |
+| Code HTTP `401` | Authentification requise → `curl -u user:pass`, brute-force `hydra ... http-get` |
+| Code HTTP `301` | Redirection → ajouter le `/` final, ou `curl -L` / `gobuster -r` |
+| Trouver les AUTRES ports | `nmap -p- -sV IP` (tous les ports + versions) |
+| Nom + version d'un service | ligne `Server:` (`curl -I`, Nikto) ou colonne VERSION de `nmap -sV` |
+| Un login à forcer | `hydra` : `http-post-form` pour un formulaire, `http-get` pour une pop-up `401` |
+| Une injection SQL | à la main (`' OR 1=1 -- -`) ou automatisé (`sqlmap`) |
+| Un partage SMB (445) | `smbclient -L //IP/`, `enum4linux IP` *(à documenter)* |
+| Un hash à casser | `hashcat` / `john` + `rockyou.txt` |
+| Un shell instable (nc) | stabiliser TTY : `python3 -c 'import pty; pty.spawn("/bin/bash")'` |
+| J'ai un shell, où est le flag ? | `find / -name "*flag*" 2>/dev/null` puis `cat CHEMIN_COMPLET` (`cat`, pas `type`, sous Linux) |
+| Devenir root (privesc Linux) | `sudo -l`, `find / -perm -4000 2>/dev/null` (SUID), puis linpeas *(à documenter)* |
+| Un service Tomcat + creds | déployer un `.war` via `exploit/multi/http/tomcat_mgr_upload` |
+| Une réponse "juste" est refusée | c'est le FORMAT : espace en trop, casse, décoder l'indice `****` (chaque `*` = 1 caractère) |
+| Cible Windows / Active Directory | `nmap`, RDP (`xfreerdp`), Metasploit + Meterpreter, `whoami /priv` |
+
 ---
 
 ## 2. Outils
