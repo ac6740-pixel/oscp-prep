@@ -1886,7 +1886,28 @@ search -f flag*.txt
 
 **Méthodes HTTP :** `GET` (lire, paramètres dans l'URL), `POST` (envoyer des données dans le corps), `PUT` (mettre à jour), `DELETE` (supprimer).
 
-**Codes de statut à connaître :** `200` OK, `301/302` redirection, `403` interdit, `404` introuvable, `500` erreur serveur.
+**Codes de statut à connaître (crucial en énumération) :**
+
+| Code | Sens | En pratique |
+|---|---|---|
+| `200` | OK | La page existe et est accessible |
+| `301/302` | Redirection | La page a bougé (souvent un slash final manquant) → suivre avec `-L` (curl) ou `-r` (Gobuster) |
+| `401` | **Unauthorized** | La page existe mais exige une **authentification** (login). C'est le code de l'**authentification HTTP basique** |
+| `403` | Forbidden | La page existe mais l'accès est **interdit**, même avec un login |
+| `404` | Not Found | La page n'existe pas |
+| `500` | Erreur serveur | Le serveur a planté (parfois révélateur d'une injection en cours) |
+
+> **401 vs 403 (question d'entretien) :** `401` = "je ne sais pas qui tu es, identifie-toi" (une porte avec une serrure : tu peux tenter une clé). `403` = "je sais qui tu es, et c'est non" (la porte est murée). Le `401` est bien plus intéressant : il y a un login à forcer.
+
+**Authentification HTTP basique (Basic Auth) :**
+- Quand un répertoire renvoie `401`, le navigateur affiche une **fenêtre login/mot de passe**, et la réponse contient l'en-tête `WWW-Authenticate: Basic`.
+- **Le vérifier :** `curl -I http://IP/protected/` (l'option `-I` montre les en-têtes → tu verras `WWW-Authenticate: Basic realm="..."`).
+- **S'authentifier :** `curl -u utilisateur:motdepasse http://IP/protected/`
+- **Le brute-forcer** avec Hydra (module `http-get`) :
+```
+hydra -l admin -P /usr/share/wordlists/rockyou.txt IP http-get /protected/
+```
+> **En cyber :** un `401` sur un répertoire, c'est une invitation à deviner ou à brute-forcer les identifiants. C'est très souvent la vraie porte d'entrée d'un challenge, bien plus qu'une page `200` en accès libre.
 
 **Cookies et sessions :** HTTP est "sans mémoire". Pour te reconnaître d'une page à l'autre, le serveur te donne un **cookie de session** (ex : `PHPSESSID`). Voler ce cookie = usurper la session (*session hijacking*).
 
