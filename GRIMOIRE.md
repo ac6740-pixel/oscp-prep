@@ -153,16 +153,48 @@ gobuster dir -u <URL_cible> -w <chemin_wordlist>
 gobuster dir -u http://10.10.10.10 -w /usr/share/wordlists/dirb/common.txt
 ```
 
+**Quelle wordlist ? (LA confusion qui bloque, celle qui m'a coincé une fois)**
+
+Il existe DEUX familles de wordlists, à ne JAMAIS mélanger :
+
+| Pour chercher... | Wordlist | Chemin habituel |
+|---|---|---|
+| **des répertoires / pages web** (gobuster, ffuf) | `directory-list-2.3-medium.txt` ou `common.txt` | `/usr/share/wordlists/dirbuster/` ou `/usr/share/wordlists/dirb/` |
+| **des mots de passe** (hydra, john, hashcat) | `rockyou.txt` | `/usr/share/wordlists/rockyou.txt` |
+
+- `rockyou.txt` = **mots de passe**, jamais pour des répertoires. `dirb/rockyou.txt` **n'existe pas** (c'est ce qui fait planter la commande avec `does not exist`).
+- Valeur sûre pour les répertoires : `/usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt`.
+
+**Réflexe quand `-w` renvoie `does not exist` :** le fichier n'est pas là où je crois. Je liste ce que j'ai VRAIMENT sur cette machine, puis je colle le bon chemin :
+```
+ls /usr/share/wordlists/
+ls /usr/share/wordlists/dirbuster/
+locate directory-list          # sinon : find / -name "directory-list*" 2>/dev/null
+```
+
 **Options utiles :**
 - `dir` : mode découverte de répertoires/fichiers (autres modes : `dns`, `vhost`)
-- `-u` : URL de la cible
-- `-w` : wordlist (le dictionnaire de noms à tester)
-- `-x php,txt,html` : tester aussi ces extensions de fichiers
-- `-t 50` : nombre de threads (va plus vite)
+- `-u` : l'URL de la cible, entre guillemets : `"http://IP"`
+- `-w` : la wordlist (voir le tableau ci-dessus)
+- `-x php,txt,html` : tester aussi ces extensions
+- `-t 50` : threads (plus rapide)
+- `-r` : **suivre les redirections**. Sans lui, une page qui redirige s'affiche `(Status: 301)` ; avec lui, Gobuster va au bout et montre le vrai code (souvent `200`). **Optionnel**, il ne casse rien
+- `-b 404,403` : masquer ces codes pour réduire le bruit
 
-**Idée clé :** Gobuster teste des milliers de noms d'une wordlist pour trouver les pages qui existent mais ne sont pas affichées publiquement (ex : une page /admin cachée).
+**Commande fiable à copier :**
+```
+gobuster dir -u "http://IP_CIBLE" -w /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt -t 50
+```
 
-**Attention (erreur classique) :** Gobuster ne sert PAS à casser des mots de passe. Il découvre du contenu web caché (pages, dossiers, fichiers). Pour les mots de passe, ce sont d'autres outils (Hydra en ligne, John/Hashcat hors ligne).
+**Lire la sortie :**
+```
+/guidelines    (Status: 200)   -> existe et accessible
+/protected     (Status: 401)   -> existe mais demande un login (piste !)
+/server-status (Status: 403)   -> existe mais accès interdit
+```
+Un `401` ou un `403` n'est PAS un échec : il **confirme que le répertoire existe**, il est juste protégé. C'est souvent la piste la plus intéressante à creuser.
+
+**Attention (erreur classique) :** Gobuster ne casse PAS de mots de passe, il découvre du contenu web caché. Pour les mots de passe : Hydra (en ligne), John/Hashcat (hors ligne), et là oui, avec `rockyou.txt`.
 
 ---
 
