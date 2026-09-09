@@ -1064,49 +1064,6 @@ tcpdump -r capture.pcap -nn port 443 | wc -l
 
 ---
 
-### Snort (IDS : détection d'intrusion)
-
-**Ce que c'est :** un **IDS** (Intrusion Detection System). Contrairement à Wireshark qui montre passivement, Snort **analyse le trafic, applique des règles, et alerte** quand un paquet correspond. Côté blue team, c'est un des outils centraux.
-
-**Les 3 modes :**
-- **Sniffer** : `snort -v` (affiche les paquets, comme tcpdump)
-- **Packet logger** : `snort -l .` (enregistre les paquets dans un fichier de log)
-- **IDS** : `snort -c regles.rules` (applique des règles et alerte)
-
-**Analyser un fichier pcap avec des règles :**
-```
-snort -c local.rules -r fichier.pcap -l .
-```
-- `-c` : le fichier de règles à appliquer
-- `-r` : lire un fichier **pcap** (au lieu du trafic en direct)
-- `-l .` : écrire les logs dans le dossier courant
-
-**Syntaxe d'une règle :**
-```
-action protocole IP_src port_src direction IP_dst port_dst (options)
-```
-Exemple, détecter tout le TCP **de OU vers** le port 80 :
-```
-alert tcp any any <> any 80 (msg:"HTTP traffic"; sid:1000001; rev:1;)
-```
-- **action** : `alert` (alerter + logger), `log`, `drop`...
-- **direction** : `->` (unidirectionnel) ou **`<>`** (bidirectionnel = "de ou vers")
-- `msg` = le message ; `sid` = identifiant unique (≥ 1000000 pour tes règles) ; `rev` = version de la règle
-
-**Lire le log Snort (ce que les questions demandent) :** rejoue le log avec `snort -r snort.log.XXXX` (ou ouvre-le). Chaque paquet TCP s'affiche ainsi :
-```
-MM/JJ-HH:MM:SS.xxxxxx  IP_source:PORT_source -> IP_dest:PORT_dest
-TCP TTL:64 TOS:0x0 ID:12345  IpLen:20 DgmLen:52
-***A**** Seq: 0xABCD1234  Ack: 0xEF567890  Win: 0x...  TcpLen: 20
-```
-- **1re ligne :** `IP_source:port_source -> IP_dest:port_dest` → l'adresse et le port **source** et **destination**
-- **2e ligne :** `TTL:` → le Time To Live du paquet
-- **3e ligne :** `Seq:` et `Ack:` → les numéros de **séquence** et d'**acquittement** TCP
-
-Pour "le paquet 63", compte les paquets dans l'ordre où ils apparaissent dans le log.
-
-> **Rappel des champs (voir aussi la section Réseau) :** **SEQ** = numéro de séquence (position de l'octet dans le flux TCP) ; **ACK** = numéro d'acquittement (le prochain octet attendu) ; **TTL** = nombre de sauts avant expiration du paquet (souvent 64 sous Linux, 128 sous Windows).
-
 ### Nmap (scanner réseau)
 
 **Définition (entretien) :** Nmap (**Network Mapper**) est un scanner réseau open source (1997). Il répond à deux questions : **quelles machines sont vivantes** sur un réseau, et **quels services (ports) écoutent** dessus. C'est l'outil de reconnaissance numéro un du pentester.
