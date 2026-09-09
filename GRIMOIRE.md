@@ -61,6 +61,24 @@
 - [Moniker Link (CVE-2024-21413)](#moniker-link-cve-2024-21413)
 - [Metasploit](#metasploit-le-framework-dexploitation)
 
+*Web (module 8)*
+- [Web : applis, bases de données et outils offensifs](#web--applications-bases-de-données-et-outils-offensifs-module-8)
+
+*Défense (module 10)*
+- [Défense : SOC, forensics, réponse à incident, logs](#défense--soc-forensics-réponse-à-incident-logs-module-10)
+  - [Intro à la sécurité défensive](#introduction-à-la-sécurité-défensive-intro-to-defensive-security)
+  - [SOC Fundamentals](#soc-fundamentals-le-centre-des-opérations-de-sécurité)
+  - [Digital Forensics](#digital-forensics-fundamentals-investigation-numérique)
+  - [Incident Response](#incident-response-fundamentals-réponse-à-incident)
+  - [Logs Fundamentals](#logs-fundamentals-journaux)
+
+*Solutions de sécurité (module 11)*
+- [Solutions de sécurité : SIEM, pare-feu, IDS, scan de vulns](#solutions-de-sécurité--siem-pare-feu-ids-scan-de-vulnérabilités-module-11)
+  - [Intro to SIEM](#intro-to-siem-security-information-and-event-management)
+  - [Firewall Fundamentals](#firewall-fundamentals-pare-feu)
+  - [IDS & Snort](#ids-fundamentals--snort-détection-dintrusion)
+  - [Vulnerability Scanning](#vulnerability-scanning-scan-de-vulnérabilités)
+
 > Cet index grandit avec le grimoire : à chaque nouvelle fiche, on ajoute sa ligne ici.
 
 ---
@@ -96,6 +114,14 @@
 | Un service Tomcat + creds | déployer un `.war` via `exploit/multi/http/tomcat_mgr_upload` |
 | Une réponse "juste" est refusée | c'est le FORMAT : espace en trop, casse, décoder l'indice `****` (chaque `*` = 1 caractère) |
 | Cible Windows / Active Directory | `nmap`, RDP (`xfreerdp`), Metasploit + Meterpreter, `whoami /priv` |
+| Un Event ID Windows à identifier | 4624 (connexion OK), 4625 (échec), 4720 (création compte), 104 (logs effacés), 4688 (processus lancé) → fiche Logs |
+| Analyser un access log Apache | `cat`, `grep "IP" access.log`, `less` (`/` cherche, `n` suivant) ; repérer code HTTP + User-Agent → fiche Logs |
+| Trier une alerte SOC | matrice des **5 W** (What/When/Where/Who/Why) + croiser avec le planning interne → fiche SOC |
+| Écrire une règle Snort | `action proto src port -> dst port (msg;sid;rev;)` dans `local.rules` → fiche IDS/Snort |
+| Extraire des métadonnées | `pdfinfo fichier.pdf` (auteur/date), `exiftool image.jpg` (GPS/appareil) → fiche Forensics |
+| Convertir des coordonnées GPS | remplacer `deg` par `°`, enlever les espaces avant de coller dans une carte → fiche Forensics |
+| Bloquer un port avec le pare-feu Linux | `sudo ufw deny 22/tcp` (ports Windows Defender : séparés par virgule SANS espace) → fiche Firewall |
+| CVE vs CVSS | CVE = identifiant unique (MITRE) ; CVSS = score 0-10 (5.3 = Medium) → fiche Vuln Scanning |
 
 ---
 
@@ -2186,6 +2212,327 @@ export TERM=xterm
 
 ---
 
+### Défense : SOC, forensics, réponse à incident, logs (module 10)
+
+> Fin du côté offensif, début du côté **bleu**. Ici on ne casse plus, on **détecte, analyse et répond**. C'est le métier SOC / DFIR, et c'est là que se trouvent le plus de postes juniors (analyste SOC L1). Cette fiche est faite pour répondre AUX QUESTIONS des rooms, pas seulement les résumer : chaque piège rencontré est noté.
+
+#### Introduction à la sécurité défensive (Intro to Defensive Security)
+
+**L'idée en une phrase :** la sécurité défensive protège les systèmes, là où l'offensive les attaque. Deux missions : **empêcher** les intrusions ET **détecter/répondre** quand elles arrivent.
+
+**Analogie :** l'offensif est le cambrioleur qui teste toutes les portes ; le défensif est l'équipe de sécurité du bâtiment (gardiens, caméras, rondes, enquête après un vol).
+
+**Les grandes tâches de la blue team :**
+- **Sensibilisation (security awareness)** : former les employés (le maillon faible, ex. le phishing).
+- **Gestion des accès (DLP, IAM)** : limiter qui accède à quoi.
+- **Journalisation et monitoring (logging & monitoring)** : tout enregistrer pour voir l'anormal.
+- **Trois grands domaines à connaître :**
+  - **SOC** (Security Operations Center) : la tour de contrôle qui surveille en continu.
+  - **Threat Intelligence** : renseigner sur les attaquants (qui ? quels outils ? quelles cibles ?), pour anticiper. Une info sur une menace = **IOC** (Indicator of Compromise).
+  - **DFIR** (Digital Forensics & Incident Response) : enquêter et réagir après un incident.
+
+**Exercice FakeBank (le lab d'intro) :** on joue un analyste SOC. On repère une attaque **brute force** ciblant l'utilisateur `dave.saunders`, on **verrouille le compte**, on enrichit la threat intel avec le groupe d'attaquants (ex. *ShadowFigures*), et on génère un rapport d'incident (ex. `SOC-2026-XXX`). La logique à retenir : **identifier → contenir → enrichir → documenter.**
+
+> **En entretien :** sais dire la différence red team / blue team, et cite les 3 piliers défensifs : **SOC, Threat Intelligence, DFIR**.
+
+#### SOC Fundamentals (le centre des opérations de sécurité)
+
+**Définition :** un SOC est une équipe (souvent 24/7) qui surveille, détecte, analyse et répond aux menaces. On l'analyse toujours par **3 piliers : People, Process, Technology** (Personnes, Processus, Technologie).
+
+**Les niveaux d'analystes (à connaître par cœur, question classique) :**
+
+| Niveau | Rôle |
+|---|---|
+| **L1 – Triage** | Reçoit les alertes, tri initial, écarte les faux positifs, escalade les vrais |
+| **L2 – Investigation** | Analyse en profondeur les alertes escaladées, corrèle les données |
+| **L3 – Threat Hunting** | Chasse proactive des menaces (avant même l'alerte), forensics avancé |
+| **SOC Manager** | Pilote l'équipe, la stratégie, le reporting vers la direction |
+
+**La matrice des 5 W (le tri d'alerte / alert triage) :** face à une alerte, on répond à 5 questions.
+
+| Dimension | Ce qu'on cherche | Exemple de lab |
+|---|---|---|
+| **What?** | Nature de l'activité | Scan de ports, malware |
+| **When?** | Horodatage précis | 12 juin 2024, 17:24 |
+| **Where?** | Hôte / IP de destination | IP `10.0.0.3` |
+| **Who?** | Source (utilisateur / système) | Nessus, IP `10.0.0.8` |
+| **Why?** | Raison (légitime *Intended* vs malveillante) | Scan planifié par l'équipe vuln |
+
+- **Piège vrai/faux positif (rencontré) :** un scan de ports venant de `10.0.0.8` (Nessus) semblait malveillant mais était un **scan légitime planifié** par l'équipe d'évaluation des vulnérabilités (*Intended*). **Correction : toujours croiser une alerte avec le planning de sécurité interne AVANT d'isoler une IP.** Un vrai positif = activité réellement malveillante ; un faux positif = alerte déclenchée sur une activité bénigne.
+- **Data sources d'un SOC :** logs endpoints, logs réseau (firewall, proxy), IDS/IPS, threat intel feeds, tout centralisé dans un **SIEM**.
+
+> **En entretien :** People/Process/Technology + les niveaux L1/L2/L3 + savoir expliquer le tri d'une alerte avec les 5 W. C'est LE poste junior visé.
+
+#### Digital Forensics Fundamentals (investigation numérique)
+
+**Définition :** appliquer une méthode scientifique pour collecter et analyser des preuves numériques, de façon **recevable** (utilisable en justice / en rapport).
+
+**Méthodologie NIST (4 phases) :** **Collection → Examination → Analysis → Reporting.**
+- **Collection** : acquérir les preuves.
+- **Examination** : extraire et filtrer les données pertinentes.
+- **Analysis** : reconstituer les faits (qui, quoi, quand, comment).
+- **Reporting** : documenter de façon claire et reproductible.
+
+**Chaîne de possession (chain of custody) :** traçabilité de chaque preuve (qui l'a manipulée, quand, comment). Si elle est rompue, la preuve n'est plus recevable. **Concept central de l'entretien forensics.**
+
+**Ordre de volatilité (order of volatility) — capturer du plus volatile au moins volatile :**
+- **Image mémoire (RAM)** : données **volatiles** (processus actifs, connexions réseau, clés de chiffrement). **À capturer EN PRIORITÉ, avant tout redémarrage** (un reboot efface la RAM).
+- **Image disque** : données **non-volatiles** (fichiers, documents, historique web). Survit à l'extinction.
+
+**Write blockers (bloqueurs d'écriture) :** matériel ou logiciel **indispensable** : ils permettent de lire le disque de la preuve **sans jamais y écrire**, pour préserver son intégrité (et donc sa recevabilité).
+
+**Outils forensics à connaître :**
+
+| Outil | Rôle |
+|---|---|
+| **FTK Imager** | Créer et lire des images disque (acquisition) |
+| **Autopsy** | Plateforme d'analyse forensics disque (fichiers, timeline, artefacts) |
+| **DumpIt** | Capturer une image mémoire (RAM) sous Windows |
+| **Volatility** | Analyser une image mémoire (processus, connexions, injections) |
+| **pdfinfo** | Extraire les métadonnées d'un PDF (auteur, date de création) |
+| **exiftool** | Extraire les métadonnées d'une image (GPS, modèle d'appareil, date) |
+
+**Commandes d'extraction de métadonnées (vues en lab) :**
+```
+pdfinfo ransom-letter.pdf     # auteur (ex. Ann Gree Shepherd) + date de création
+exiftool photo.jpg            # coordonnées GPS + modèle d'appareil photo
+```
+
+- **Piège coordonnées GPS (rencontré) :** copier la syntaxe brute du terminal `51 deg 31' 4.00" N` dans Google/Bing Maps **échoue**. **Correction : remplacer `deg` par le symbole `°` et enlever les espaces superflus** → `51°31'04.0"N 0°05'48.3"W`, ce qui donne la vraie adresse (ex. *Milk Street*).
+
+> **En entretien :** méthodo NIST (4 phases), chaîne de possession, ordre de volatilité (RAM avant disque), write blockers. Ces 4 mots-clés suffisent à montrer que tu maîtrises les fondamentaux.
+
+#### Incident Response Fundamentals (réponse à incident)
+
+**Définition :** la démarche organisée pour gérer un incident de sécurité de bout en bout, en limitant les dégâts et en apprenant pour la suite.
+
+**Cycle SANS – PICERL (6 phases, le plus cité) :**
+**P**reparation → **I**dentification → **C**ontainment → **E**radication → **R**ecovery → **L**essons Learned
+(Préparation → Identification → Confinement → Éradication → Récupération → Leçons apprises).
+
+**Cycle NIST (4 phases, la variante à connaître aussi) :** Preparation → Detection & Analysis → Containment, Eradication & Recovery → Post-Incident Activity.
+
+**Playbook vs Runbook (distinction piège) :**
+- **Playbook** : directives **stratégiques**, générales, par catégorie d'incident (le "quoi faire" de haut niveau).
+- **Runbook** : instructions d'exécution **techniques**, étape par étape (le "comment faire" précis).
+
+**Outils de la réponse à incident :** **SIEM** (corrélation et alerte), **AV** (antivirus, signatures), **EDR** (Endpoint Detection & Response : détection comportementale + réponse sur l'endpoint, plus avancé que l'AV).
+
+**Analyse d'une attaque phishing (lab) :**
+- **Vecteur** : pièce jointe malveillante (ex. envoyée par *Jeff Johnson*).
+- **Portée (scope)** : ex. 3 machines ont **téléchargé** la pièce jointe, mais **1 seule l'a exécutée**.
+- **Piège isolation (rencontré) :** confondre les hôtes qui ont **téléchargé** un fichier avec ceux qui l'ont **exécuté**. **Correction : confiner (Containment) la machine réellement infectée/active, mais garder une analyse systématique sur TOUTES les machines ciblées** (une pièce jointe téléchargée peut être exécutée plus tard).
+
+> **En entretien :** connais PICERL dans l'ordre + savoir que NIST condense en 4 phases + la différence playbook/runbook + AV vs EDR. Ce sont des questions quasi garanties pour un poste blue team.
+
+#### Logs Fundamentals (journaux)
+
+**Définition :** un log est l'enregistrement horodaté d'un événement sur un système. C'est la **matière première** de toute détection et de tout forensics : sans logs, on est aveugle.
+
+**Types de logs à citer :** logs système, logs applicatifs, logs de sécurité (authentification), logs réseau (firewall/proxy), logs web (Apache/Nginx).
+
+**Windows – Event Viewer et les Event IDs (À CONNAÎTRE, questions récurrentes) :**
+
+| Event ID | Signification |
+|---|---|
+| **4624** | Connexion **réussie** |
+| **4625** | Échec d'authentification (connexion **ratée**) |
+| **4634** | Déconnexion (logoff) |
+| **4720** | **Création** d'un compte utilisateur |
+| **4722** | Compte utilisateur **activé** |
+| **4724** | Tentative de **réinitialisation** de mot de passe |
+| **4725** | Compte utilisateur **désactivé** |
+| **4726** | Compte utilisateur **supprimé** |
+| **4688** | **Création d'un processus** (ex. exécution de `whoami`) |
+| **104** | **Effacement** du journal d'événements (traces effacées par un attaquant) |
+
+> **Moyen mnémo :** `46xx` = comptes et connexions ; `4624/4625` = le duo réussite/échec (les deux les plus demandés) ; `104` = un attaquant efface ses traces ; `4688` = un processus a été lancé.
+
+**Linux / Apache – analyse en ligne de commande :**
+```
+cat access.log                              # lire brut un fichier de log
+cat access1.log access2.log > combined.log  # fusionner plusieurs logs en un seul
+grep "192.168.1.1" access.log               # filtrer les requêtes d'une IP précise
+less access.log                             # navigation paginée : "/" pour chercher, "n" pour l'occurrence suivante
+```
+**Emplacements Linux des logs :** `/var/log/auth.log` ou `/var/log/secure` (authentification), `/var/log/httpd` ou `/var/log/apache` (web), `/var/log/cron` (tâches cron), `/var/log/kern` (noyau).
+
+**Anatomie d'une ligne Apache (access log) :** `IP - - [date] "MÉTHODE chemin PROTOCOLE" code_HTTP taille "referer" "User-Agent"`. Le **User-Agent** trahit souvent l'outil (ex. `curl/7.68.0` = requête faite avec curl, pas un navigateur).
+
+- **Piège téléchargement (rencontré) :** les navigateurs **bloquent** le téléchargement de fichiers `.log` contenant des IP/URL suspectes. **Correction : cliquer explicitement sur "Conserver le fichier" / "Keep".**
+
+> **En entretien :** sache que 4624/4625 = succès/échec de connexion, 104 = effacement de logs, 4688 = exécution de processus. Et sache lire un access log Apache (repérer une IP, un code HTTP anormal, un User-Agent suspect).
+
+---
+
+### Solutions de sécurité : SIEM, pare-feu, IDS, scan de vulnérabilités (module 11)
+
+> Les **outils** de la blue team. On passe des concepts (module 10) aux technologies concrètes qu'un analyste manipule tous les jours.
+
+#### Intro to SIEM (Security Information and Event Management)
+
+**Définition :** un SIEM collecte les logs de **toutes** les sources, les **normalise** dans un format unique, les **corrèle**, et détecte les activités malveillantes via des **règles de détection**. C'est le cerveau du SOC.
+
+**Analogie :** une tour de contrôle qui reçoit les infos de tous les radars (endpoints, firewalls, serveurs), les met au même format, et fait sonner l'alarme quand un motif dangereux apparaît.
+
+**Logs host-centric vs network-centric (question de tri classique) :**
+- **Host-centric** (centré machine) : ce qui se passe **sur** un hôte → connexions Windows, exécution de processus, **activité du Registre**, fichiers.
+- **Network-centric** (centré réseau) : ce qui **transite** → trafic **VPN**, connexions réseau, flux firewall/proxy.
+- Exemples de lab : activité **Registre = host-centric** ; activité **VPN = network-centric**.
+
+**Les 5 fonctionnalités clés d'un SIEM :**
+1. **Collecte centralisée** des logs (agents/forwarders, plus besoin d'aller sur chaque machine).
+2. **Normalisation** : *parsing* = découper un log en champs ; *normalisation* = tout mettre au même format (un log Windows et un log Linux deviennent comparables).
+3. **Corrélation** : relier des événements isolés. Ex. VPN depuis une IP jamais vue + accès à un partage + exécution PowerShell + connexion sortante = possible **exfiltration** (compromission des identifiants VPN).
+4. **Alerte temps réel** sur règles.
+5. **Dashboards & reporting** (Splunk, ELK…).
+
+**Règles de détection (comment ça marche) :** une règle est une expression logique. Exemples :
+- 5 échecs de connexion en 10 s → alerte *Multiple Failed Login Attempts*.
+- `EventID 104` → alerte *Event Log Cleared* (attaquant efface ses traces).
+- `EventCode 4688` ET `NewProcessName` contient `whoami` → alerte *WHOAMI Execution Detected*.
+> C'est **pour ça** que la normalisation est vitale : les règles surveillent des **paires champ-valeur**, impossible sans logs normalisés.
+
+**Ingestion des logs (méthodes) :** **Agent/Forwarder** (Splunk), **Syslog**, **Manual Upload** (données offline), **Port-Forwarding**.
+
+**Analyse d'alerte :** une fois l'alerte levée, on examine les événements liés, on vérifie la règle, puis on tranche **vrai positif** (→ investigation, isolation de l'hôte, blocage IP) ou **faux positif** (→ *tuning* de la règle pour éviter la répétition). C'est un **faux positif** qui nécessite généralement un ajustement (tuning) de la règle.
+- **Lab crypto-minage (rencontré) :** alerte déclenchée par le processus `cudominer.exe`, lancé par l'utilisateur `chris` sur la machine `HR_02`, mot-clé de règle `miner` → **Vrai Positif**.
+
+> **En entretien :** SIEM = collecte + normalisation + corrélation + alerte. Sache distinguer host-centric / network-centric et expliquer un scénario de corrélation.
+
+#### Firewall Fundamentals (pare-feu)
+
+**Définition :** un pare-feu inspecte le trafic **entrant et sortant** d'un appareil ou d'un réseau et l'autorise ou le bloque selon des **règles**.
+
+**Analogie :** le vigile à l'entrée d'un bâtiment qui contrôle chaque personne entrant/sortant selon des consignes.
+
+**Les 4 types (avec leur couche OSI — question quasi garantie) :**
+
+| Type | Fonctionnement | Couche OSI |
+|---|---|---|
+| **Stateless** | Filtre paquet par paquet selon des règles fixes, **sans mémoire** des connexions précédentes. Rapide mais bête. | L3 / L4 |
+| **Stateful** | Garde une **table d'état** des connexions : une connexion acceptée voit ses paquets suivants passer sans réinspection. | L3 / L4 |
+| **Proxy** (application-level gateway) | Inspecte le **contenu** des paquets, masque les IP internes (anonymat), filtrage de contenu. | L7 |
+| **NGFW** (Next-Gen) | Le plus avancé : **Deep Packet Inspection**, IPS intégré, analyse heuristique, déchiffrement **SSL/TLS**, threat intel. | L3 → L7 |
+
+> Repères pour les questions : "garde l'état des connexions" = **stateful** ; "analyse heuristique" = **NGFW** ; "inspecte le trafic vers une application / contenu" = **proxy**.
+
+**Composants d'une règle :** Source, Destination, **Port**, **Protocole**, **Action**, **Direction**.
+**Actions :** **Allow** (autoriser), **Deny** (bloquer), **Forward** (rediriger vers un autre segment).
+**Directions :** **Inbound** (entrant), **Outbound** (sortant), **Forward**.
+
+**Windows Defender Firewall :** pare-feu intégré. Profils **Private** (réseau maison) et **Guest/Public** (réseau non fiable). Règles personnalisées via **Advanced Settings** → *Inbound/Outbound Rules* → *New Rule*.
+- **Piège ports multiples (rencontré) :** séparer les ports par des **virgules SANS espace** → `80,443` (pas `80, 443`), sinon la règle échoue.
+
+**Linux – Netfilter et ses utilitaires :** **Netfilter** est le framework noyau (filtrage, NAT, suivi de connexions). Utilitaires par-dessus :
+- **iptables** : le plus répandu.
+- **nftables** : le **successeur** d'iptables.
+- **firewalld** : basé sur des zones prédéfinies.
+- **ufw** (Uncomplicated Firewall) : le plus simple, pour débutants.
+
+**Commandes ufw (à retenir) :**
+```
+sudo ufw status                 # état du pare-feu
+sudo ufw enable / disable       # activer / désactiver
+sudo ufw default allow outgoing # politique par défaut : autoriser le sortant
+sudo ufw default deny outgoing  # politique par défaut : refuser tout le sortant
+sudo ufw deny 22/tcp            # bloquer le SSH entrant (port 22 TCP)
+sudo ufw status numbered        # lister les règles avec un numéro
+sudo ufw delete 2               # supprimer la règle n°2
+```
+
+> **En entretien :** les 4 types de firewall et leur couche OSI, la différence **stateless vs stateful** (la plus demandée), et savoir que **nftables succède à iptables**.
+
+#### IDS Fundamentals & Snort (détection d'intrusion)
+
+**Définition :** un **IDS** (Intrusion Detection System) surveille le trafic **après** le pare-feu et **alerte** en cas d'activité suspecte. Il **détecte et notifie, il n'agit pas** (contrairement à un **IPS** qui bloque).
+
+**Analogie :** le firewall est le vigile à l'entrée ; l'IDS est la **caméra de surveillance** à l'intérieur qui repère l'intrus qui a réussi à passer, et donne l'alerte.
+
+**Modes de déploiement :**
+- **HIDS** (Host-based) : installé **sur un hôte**, visibilité fine mais lourd à gérer à grande échelle.
+- **NIDS** (Network-based) : surveille **tout le réseau**, vue centralisée.
+
+**Modes de détection :**
+- **Signature-based** : compare à une base de **signatures** (motifs d'attaques connues). Rapide, mais **aveugle aux zero-days**. (Snort en est un.)
+- **Anomaly-based** : apprend un **comportement normal (baseline)** et alerte sur les écarts. Peut détecter des **zero-days**, mais beaucoup de **faux positifs**.
+- **Hybrid** : combine les deux.
+
+**Snort (l'IDS open-source de référence, 1998) — ses 3 modes :**
+
+| Mode | Rôle |
+|---|---|
+| **Packet Sniffer** | Affiche le trafic brut (comme tcpdump), sans détection |
+| **Packet Logging** | Enregistre le trafic dans un fichier **PCAP** (utile en forensics) |
+| **NIDS** | Mode principal : détection temps réel selon les règles + alertes |
+
+**Format d'une règle Snort :** `action protocole IP_src port_src -> IP_dst port_dst (options)`
+Exemple : `alert icmp any any -> $HOME_NET any (msg:"Ping Detected"; sid:10001; rev:1;)`
+- **action** : `alert` (alerter), `log`, `drop`…
+- **protocole** : `icmp`, `tcp`, `udp`…
+- **`$HOME_NET`** : variable = ton réseau (définie dans la config).
+- **options / métadonnées** : `msg` (message affiché), `sid` (identifiant unique de la règle), `rev` (numéro de révision, incrémenté à chaque modif).
+
+**Fichiers & commandes clés :**
+```
+/etc/snort                 # répertoire principal de Snort (config, règles)
+/etc/snort/rules/local.rules   # fichier des règles PERSONNALISÉES
+snort.lua                  # fichier de configuration (Snort 3), passé avec -c
+
+# Détection temps réel sur l'interface loopback
+sudo snort -q -l /var/log/snort -i lo -A alert_fast -c /etc/snort/snort.lua
+# Analyse d'un fichier PCAP (forensics)
+sudo snort -q -l /var/log/snort -r Task.pcap -A alert_fast -c /etc/snort/snort.lua
+# Test d'un ruleset avec sortie console
+sudo snort -c local.rules -r fichier.pcap -A console
+```
+- **`-c`** config, **`-r`** lire un pcap, **`-i`** interface, **`-l`** dossier de logs, **`-A`** mode d'alerte, **`-q`** silencieux.
+
+**Snort Challenge (ce qu'on te demande vraiment) :** écrire des règles pour détecter du trafic précis (HTTP port 80, FTP port 21, fichiers PNG/GIF, torrents, MS17-010, Log4j), **compter les paquets détectés**, puis fouiller les logs (adresse dest d'un paquet, numéro ACK/SEQ, TTL, port source…). Méthode : écris la règle dans `local.rules`, lance Snort sur le pcap, lis le compte et le fichier de log. Pense à **vider les anciens logs et commenter les anciennes règles** entre deux exercices.
+
+> **En entretien :** IDS vs IPS (détecte/alerte vs bloque), HIDS vs NIDS, signature vs anomaly (et pourquoi seul l'anomaly attrape les zero-days), et les 3 modes de Snort.
+
+#### Vulnerability Scanning (scan de vulnérabilités)
+
+**Définitions :** une **vulnérabilité** est une faiblesse (logicielle/matérielle) exploitable ; la corriger s'appelle **patching** (le correctif = un **patch**). Le **scan de vulnérabilités** inspecte automatiquement des systèmes pour trouver ces faiblesses et produit un rapport.
+
+**Types de scans (2 axes, questions classiques) :**
+- **Authenticated vs Unauthenticated :** *authenticated* = on fournit les **identifiants** de la cible → vue profonde (config, applis installées), simule un attaquant ayant déjà un accès. *Unauthenticated* = **sans identifiants**, juste l'IP → vue externe.
+- **Internal vs External :** depuis **l'intérieur** du réseau vs depuis **l'extérieur**. En pratique : authenticated ↔ interne, unauthenticated ↔ externe.
+
+**Outils du marché :**
+
+| Outil | Éditeur / notes |
+|---|---|
+| **Nessus** | Tenable. Open-source à l'origine (1998), **désormais propriétaire** (racheté 2005). On-premise. |
+| **Qualys** | Cloud (SaaS), continu + compliance + gestion d'actifs. |
+| **Nexpose** | **Rapid7**. Scores de risque selon la valeur de l'actif. On-premise/hybride. |
+| **OpenVAS** | **Greenbone Security**, **open-source**. Le scanner libre de référence. |
+
+**CVE & CVSS (le duo à ne pas confondre) :**
+- **CVE** (Common Vulnerabilities and Exposures) : l'**identifiant unique** d'une vulnérabilité, géré par la **MITRE Corporation**. Format : `CVE-ANNÉE-NUMÉRO` (ex. `CVE-2024-9374`).
+- **CVSS** (Common Vulnerability Scoring System) : le **score de sévérité** de 0 à 10.
+
+| Score CVSS | Sévérité |
+|---|---|
+| 0.0 – 3.9 | Low |
+| 4.0 – 6.9 | Medium |
+| 7.0 – 8.9 | High |
+| 9.0 – 10 | Critical |
+> Ex. un score de **5.3 = Medium**.
+
+**OpenVAS (lab) :** installé via **Docker**, interface web sur `https://127.0.0.1`. Workflow : *Scans → Tasks → New Task* (nom + cible IP) → lancer (play) → attendre "Done" → cliquer le nombre de vulns pour le détail → exporter un rapport.
+```
+sudo apt install docker.io                                   # installer Docker
+sudo docker run -d -p 443:443 --name openvas immauss/openvas # lancer OpenVAS (1re fois)
+docker start openvas                                         # redémarrer le conteneur
+```
+Identifiants par défaut du lab : `admin` / `admin`.
+
+> **En entretien :** CVE (identifiant, MITRE) vs CVSS (score, 0-10), authenticated vs unauthenticated, et citer Nessus/Qualys/Nexpose/OpenVAS avec leurs éditeurs.
+
+---
+
 ## 4. Glossaire (concepts & définitions)
 
 > Mes définitions, avec mes mots.
@@ -2197,6 +2544,34 @@ export TERM=xterm
 - **SOC (Security Operations Center)** : l'équipe/centre qui surveille en continu le système pour détecter les attaques.
 - **Réponse à incident (incident response)** : les actions pour stopper et gérer une attaque en cours.
 - **Forensics (investigation numérique)** : analyser après coup pour comprendre ce qui s'est passé et qui a attaqué.
+- **DFIR** : Digital Forensics & Incident Response, le domaine qui combine enquête forensics et réponse à incident.
+- **Threat Intelligence** : renseignement sur les menaces (qui attaque, avec quels outils, quelles cibles) pour anticiper.
+- **IOC (Indicator of Compromise)** : une trace qui signale une compromission (IP malveillante, hash de malware, domaine C2).
+- **SIEM (Security Information and Event Management)** : outil qui centralise, normalise et corrèle les logs pour détecter et alerter. Le cerveau du SOC.
+- **Parsing / Normalisation** : *parsing* = découper un log en champs ; *normalisation* = mettre tous les logs au même format.
+- **Corrélation** : relier des événements isolés pour révéler une attaque (ex. VPN inhabituel + PowerShell + connexion sortante = exfiltration).
+- **Host-centric vs network-centric** : logs centrés sur une machine (Registre, processus, connexions Windows) vs centrés sur le réseau (VPN, flux firewall).
+- **Vrai positif / faux positif** : alerte sur une activité réellement malveillante vs alerte sur une activité bénigne (un faux positif demande un *tuning* de la règle).
+- **Les 5 W (alert triage)** : What, When, Where, Who, Why. La grille de tri d'une alerte au SOC.
+- **Analystes L1/L2/L3** : L1 = tri des alertes, L2 = investigation, L3 = threat hunting / forensics avancé.
+- **Event ID** : identifiant numérique d'un événement Windows (4624 connexion OK, 4625 échec, 4720 création compte, 104 logs effacés, 4688 processus lancé).
+- **Chaîne de possession (chain of custody)** : traçabilité de chaque preuve numérique ; si rompue, la preuve n'est plus recevable.
+- **Ordre de volatilité (order of volatility)** : capturer du plus volatile (RAM) au moins volatile (disque). La RAM se capture avant tout redémarrage.
+- **Write blocker (bloqueur d'écriture)** : matériel/logiciel qui lit un disque preuve sans jamais y écrire, pour préserver son intégrité.
+- **PICERL** : les 6 phases SANS de réponse à incident : Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned.
+- **Playbook vs Runbook** : playbook = directives stratégiques par type d'incident ; runbook = instructions techniques étape par étape.
+- **AV vs EDR** : antivirus (détection par signatures) vs Endpoint Detection & Response (détection comportementale + réponse sur l'endpoint, plus avancé).
+- **Firewall (pare-feu)** : filtre le trafic entrant/sortant selon des règles. Types : stateless (L3/L4), stateful (L3/L4, garde l'état), proxy (L7), NGFW (L3-L7, DPI + IPS).
+- **Netfilter** : framework de pare-feu du noyau Linux ; outils par-dessus : iptables, nftables (son successeur), firewalld, ufw (le plus simple).
+- **IDS / IPS** : Intrusion Detection System (détecte et alerte) vs Intrusion Prevention System (détecte ET bloque).
+- **HIDS / NIDS** : IDS installé sur un hôte vs IDS qui surveille tout le réseau.
+- **Signature-based vs anomaly-based** : détection par motifs connus (aveugle aux zero-days) vs détection d'écart au comportement normal (attrape les zero-days, plus de faux positifs).
+- **Snort** : IDS/IPS open-source de référence. 3 modes : packet sniffer, packet logging (PCAP), NIDS. Règles dans `local.rules` (`sid`, `rev`, `msg`).
+- **Patching / patch** : corriger une vulnérabilité (patch = le correctif appliqué).
+- **CVE (Common Vulnerabilities and Exposures)** : identifiant unique d'une vulnérabilité (géré par MITRE), format `CVE-année-numéro`.
+- **CVSS (Common Vulnerability Scoring System)** : score de sévérité de 0 à 10 (0-3.9 low, 4-6.9 medium, 7-8.9 high, 9-10 critical).
+- **Scan authentifié vs non authentifié** : avec les identifiants de la cible (vue profonde, interne) vs sans (vue externe, juste l'IP).
+- **Scanners de vulnérabilités** : Nessus (Tenable, propriétaire), Qualys (cloud), Nexpose (Rapid7), OpenVAS (Greenbone, open-source).
 - **Test d'intrusion / pentest** : mission autorisée où on attaque un système pour évaluer sa sécurité, dans un cadre légal.
 - **Ethical hacking (hacking éthique)** : utiliser les techniques de hacking légalement et avec autorisation.
 - **Vulnérabilité** : une faiblesse d'un système qu'un attaquant peut exploiter.
