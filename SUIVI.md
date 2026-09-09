@@ -8,7 +8,8 @@
 
 ## Prochaine action (à faire à la prochaine session)
 
-- [ ] **Module 8 Web terminé** (Web App Basics, JS, SQL/SQLi/SQLMap, API, Burp, Hydra, Shells). Il reste **Solutions de sécurité** pour boucler Cyber Security 101, puis l'examen **SEC1**. C'est le dernier module avant le jalon
+- [ ] **Modules 8 (Web) et 10 (Défense) terminés.** En cours : **module 11 Solutions de sécurité** (SIEM, firewall, IDS/Snort, scan de vulns), le dernier module avant l'examen **SEC1**. Le grimoire couvre maintenant TOUT le module 10 et 11 (fiches déployables, orientées entretien, avec les pièges rencontrés) : à utiliser en Ctrl+F pendant les rooms
+- [ ] **Finir le module 11**, puis passer l'examen **SEC1** pour boucler l'Étape 1 (Fondations)
 - [ ] Ne PAS partir sur "Python for Pentesters" maintenant : hors du path Cyber Security 101, à garder pour la Phase 2
 - [ ] Optionnel, à faire plus tard et pas maintenant : la room **Wireshark: Packet Operations** approfondit l'outil. Utile, mais elle est hors du path Cyber Security 101. Ne pas s'en servir pour retarder Cryptography et Web, qui sont sur le chemin critique
 - [ ] **Python : les bases sont acquises** (room Python Basics terminée). L'heure hebdomadaire continue, mais elle passe de l'apprentissage à la **pratique** : réécrire `shipping.py` et `bitcoin.py` de mémoire, puis écrire un script qui lit un fichier et filtre les lignes. Objectif fin septembre inchangé : 30 lignes, seul, sans aide. Voir la section "À faire ensuite" de GRIMOIRE-PYTHON.md
@@ -35,7 +36,8 @@
 | Cryptography (module 6) | fait | 2026-08-06 | Cryptography Basics + Public Key Crypto Basics (RSA, DH, clés SSH, signatures/certificats, PGP/GPG) + Hashing Basics (collisions, salt, encodage) + **John the Ripper** (dictionnaire, formats, unshadow, X2john, NTLM/shadow) |
 | Exploitation Basics (module 7) | fait | 2026-08-12 | Moniker Link (CVE-2024-21413), Metasploit (framework, modules, sessions), **Meterpreter** (sysinfo, ps, migrate, hashdump, shell, search/loot), salle **Blue / EternalBlue MS17-010** (scan nmap + script vuln, exploitation, migration, hashdump, crackage NTLM, flags). Playbook Blue complet dans GRIMOIRE.md |
 | Web (module 8) | fait | 2026-08-28 | Web App Basics + JS Essentials, SQL Fundamentals + SQLi + SQLMap, Web Services/API, Burp Suite, Hydra, Shells (reverse/bind + stabilisation TTY). Grimoire enrichi, section complète orientée entretien |
-| Solutions de sécurité (firewall, IDS...) | a faire | | |
+| Défense (module 10 : SOC, Forensics, IR, Logs) | fait | 2026-09 | Intro Defensive Security (FakeBank, SOC/DFIR/Threat Intel), SOC Fundamentals (People/Process/Tech, 5 W, L1/L2/L3), Digital Forensics (NIST, chaîne de possession, ordre de volatilité, write blockers, pdfinfo/exiftool), Incident Response (PICERL, playbook/runbook, AV/EDR), Logs (Event IDs Windows, Apache, cat/grep/less). Grimoire enrichi (fiche complète module 10, entretien-ready) |
+| Solutions de sécurité (module 11 : SIEM, firewall, IDS, scan de vulns) | en cours | | Intro to SIEM (host/network-centric, corrélation, règles), Firewall Fundamentals (stateless/stateful/proxy/NGFW, ufw), IDS & Snort (HIDS/NIDS, signature/anomaly, modes, règles), Vulnerability Scanning (Nessus/OpenVAS, CVE/CVSS). Grimoire enrichi (fiche complète module 11). **Confirmer le statut exact room par room sur l'interface THM** |
 | **Python : bases** | **fait** | 2026-08-02 | Room **Python Basics** terminée : variables, types, opérateurs, if/elif/else, boucles while et for, fonctions, fichiers, imports. Projets `shipping.py` et `bitcoin.py` écrits. Fiche complète dans **GRIMOIRE-PYTHON.md**. Reste à travailler : `argparse` et l'écriture de scripts autonomes |
 | **Examen SEC1** | a faire | | Jalon de fin d'Étape 1 |
 
@@ -161,6 +163,19 @@ Détail complet dans ROADMAP.md.
 - Expliquer pourquoi XOR seul est faible (réutilisation de clé, clair connu) et ce qu'est un one-time pad
 - Chiffrer et déchiffrer un message avec César, et expliquer le rôle du `% 26` dans le retour au début de l'alphabet
 - Casser un César sans la clé : brute-force des 25 décalages ou analyse de fréquence
+- Trier une alerte SOC avec la matrice des 5 W (What/When/Where/Who/Why) et distinguer vrai/faux positif
+- Situer les analystes SOC par niveau (L1 tri, L2 investigation, L3 threat hunting)
+- Connaître les Event IDs Windows clés (4624/4625 connexion OK/échec, 4720 création de compte, 104 logs effacés, 4688 processus)
+- Analyser un access log Apache et un log Linux en CLI (cat, grep par IP, less avec `/` et `n`)
+- Expliquer la méthodo forensics NIST, la chaîne de possession, l'ordre de volatilité (RAM avant disque) et le rôle des write blockers
+- Extraire des métadonnées de fichiers (pdfinfo pour les PDF, exiftool pour les images/GPS)
+- Dérouler un cycle de réponse à incident SANS PICERL et distinguer playbook (stratégie) / runbook (technique)
+- Distinguer AV et EDR, et le rôle d'un SIEM (collecte, normalisation, corrélation, alerte)
+- Distinguer logs host-centric et network-centric, et lire une règle de détection SIEM
+- Classer les pare-feu par type et couche OSI (stateless/stateful L3-L4, proxy L7, NGFW L3-L7) et écrire des règles ufw
+- Distinguer IDS/IPS, HIDS/NIDS, détection par signature vs anomalie, et connaître les 3 modes de Snort
+- Écrire une règle Snort de base (action, protocole, sid, rev) et l'exécuter sur un pcap
+- Distinguer scan authentifié/non authentifié et interne/externe, et expliquer CVE (MITRE) vs CVSS (score 0-10)
 
 ---
 
@@ -168,6 +183,7 @@ Détail complet dans ROADMAP.md.
 
 | Date | Note |
 |---|---|
+| 2026-09-09 | **Grimoire rendu déployable pour les modules 10 (Défense) et 11 (Solutions de sécurité).** Constat de départ : le grimoire couvrait les modules mais pas assez en profondeur, il ne répondait pas à une série de questions THM sur des modules déjà vus. Correction à partir des deux fichiers de notes (`tryhackme cours.txt` = dump du cours avec les réponses, `p.txt` = synthèse Gemini avec les pièges rencontrés) : ajout de deux grandes fiches complètes et orientées entretien. **Module 10** : Intro Defensive Security, SOC Fundamentals (People/Process/Tech, 5 W, L1/L2/L3), Digital Forensics (NIST, chaîne de possession, ordre de volatilité, write blockers, pdfinfo/exiftool + piège coordonnées GPS), Incident Response (PICERL, playbook/runbook, AV/EDR), Logs (tableau des Event IDs Windows, access log Apache, cat/grep/less + piège téléchargement `.log`). **Module 11** : Intro to SIEM (host/network-centric, corrélation, règles, Event ID 104/4688), Firewall (4 types + couches OSI, ufw, piège ports Windows sans espace), IDS & Snort (HIDS/NIDS, signature/anomaly, 3 modes, format de règle, commandes), Vulnerability Scanning (authentifié/non, Nessus/Qualys/Nexpose/OpenVAS, CVE/CVSS, OpenVAS via Docker). Index cliquable et index anti-blocage enrichis (9 nouvelles situations), ~35 entrées de glossaire ajoutées, 14 compétences ajoutées. Chaque piège de `p.txt` est documenté pour que le grimoire réponde vraiment aux questions en Ctrl+F. |
 | 2026-08-12 | **Module 7 Exploitation Basics terminé.** Grimoire enrichi à partir des notes de session (dont un doc de synthèse Gemini, relu et corrigé, pas recopié) : fiche **Meterpreter** (reconnaissance, fichiers, élévation, session), fiche **migrate** (règle de choix du processus, pas le PID), et un **playbook complet de la salle Blue** en 7 étapes (scan nmap + comptage de ports + script vuln, exploitation EternalBlue, migration, hashdump, crackage, emplacements des flags). 10 entrées de glossaire (Meterpreter, EternalBlue, SMB, base SAM, lsass, hashdump, migrate, NTHash, loot). Corrections apportées au doc Gemini : le PID de migration n'est pas une donnée à mémoriser (il change à chaque boot), et les valeurs de mots de passe/flags ne sont pas stockées (méthode oui, réponses non). |
 | 2026-08-01 | **Grimoire, passe complète sur les exemples de commandes.** Revue du fichier du début à la fin : les concepts étaient bons mais Nmap, Tcpdump, cmd et PowerShell n'avaient aucun exemple copiable, seulement des tableaux "option → ce qu'elle fait". Ajouts : une section **"Comment se construit une commande"** en tête de la section 3 (les 4 règles de placement, dont "la cible va toujours à la fin" et "l'ordre des options n'a aucune importance"), une **anatomie visuelle** pour nmap et tcpdump, une **colonne Exemple complet** sur tous les tableaux de commandes, et deux blocs **"Recettes prêtes à copier"** (8 commandes nmap, 9 commandes tcpdump) dans l'ordre réel d'utilisation. Grimoire passé de 1147 à 1433 lignes. |
 | 2026-08-01 | **Grimoire, section Cryptographie complétée.** Relecture de la fiche écrite dans la journée : vocabulaire et familles de chiffrement corrects, mais modulo réduit à un seul exemple, XOR sans aucun exemple concret, et chiffrement de César totalement absent. Ajout de trois sous-fiches détaillées (modulo avec méthode de calcul et tableau d'exemples, XOR avec table de vérité et chiffrement complet d'une lettre en binaire, César avec formules, exemple HELLO vers KHOOR et méthodes de cassage). 9 entrées de glossaire ajoutées (modulo, XOR, César, ROT13, one-time pad, analyse de fréquence, known plaintext, CyberChef). |
