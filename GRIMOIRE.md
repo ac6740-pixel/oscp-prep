@@ -118,6 +118,14 @@
 | Analyser un access log Apache | `cat`, `grep "IP" access.log`, `less` (`/` cherche, `n` suivant) ; repérer code HTTP + User-Agent → fiche Logs |
 | Trier une alerte SOC | matrice des **5 W** (What/When/Where/Who/Why) + croiser avec le planning interne → fiche SOC |
 | Écrire une règle Snort | `action proto src port -> dst port (msg;sid;rev;)` dans `local.rules` → fiche IDS/Snort |
+| Snort : `Unknown command line alert option: alert_fast` | c'est du Snort 3 dans un env Snort 2 → utilise `-A console` ou `-A full` → fiche Snort en pratique |
+| Snort : `0 Snort rules read` | une ligne non-règle sans `#` (ex. `$Id`) casse le fichier → commente-la → fiche Snort en pratique |
+| Snort : `Unable to open rules file` | pas dans le bon dossier → `cd` dans le dossier de la tâche (le `.pcap` et `local.rules` doivent être là) |
+| Snort : rien ne s'affiche / pas de compte | `-q` masque le résumé → relance SANS `-q`, lis `Alerts: N` |
+| Snort : compte qui s'accumule / faux | tu n'as pas vidé le log → `sudo rm -f /var/log/snort/alert` avant chaque run |
+| Snort : lire le paquet N d'un pcap | `sudo snort -q -r X.pcap -n N -v \| tail -n 5` (pcap brut, pas le log) → fiche Snort en pratique |
+| Snort : détecter un texte (login FTP, code 530/230/331) | règle avec `content:"..."` (deux `content:` = ET) → fiche Snort en pratique |
+| Différence `->` et `<>` en Snort | `->` un seul sens (src→dst), `<>` les deux sens → fiche Snort en pratique |
 | Extraire des métadonnées | `pdfinfo fichier.pdf` (auteur/date), `exiftool image.jpg` (GPS/appareil) → fiche Forensics |
 | Convertir des coordonnées GPS | remplacer `deg` par `°`, enlever les espaces avant de coller dans une carte → fiche Forensics |
 | Bloquer un port avec le pare-feu Linux | `sudo ufw deny 22/tcp` (ports Windows Defender : séparés par virgule SANS espace) → fiche Firewall |
@@ -2446,6 +2454,73 @@ sudo snort -c local.rules -r fichier.pcap -A console
 - **`-c`** config, **`-r`** lire un pcap, **`-i`** interface, **`-l`** dossier de logs, **`-A`** mode d'alerte, **`-q`** silencieux.
 
 **Snort Challenge (ce qu'on te demande vraiment) :** écrire des règles pour détecter du trafic précis (HTTP port 80, FTP port 21, fichiers PNG/GIF, torrents, MS17-010, Log4j), **compter les paquets détectés**, puis fouiller les logs (adresse dest d'un paquet, numéro ACK/SEQ, TTL, port source…). Méthode : écris la règle dans `local.rules`, lance Snort sur le pcap, lis le compte et le fichier de log. Pense à **vider les anciens logs et commenter les anciennes règles** entre deux exercices.
+
+#### Snort en pratique : le mode d'emploi anti-galère (Snort Challenge)
+
+> Cette sous-fiche est née d'une session entière de blocages sur le Snort Challenge. Chaque erreur ci-dessous m'a coûté du temps : elles sont toutes ici pour ne plus jamais repasser par là. À lire AVANT de lancer Snort sur un pcap.
+
+**0. Snort 2 vs Snort 3 : ne pas mélanger les syntaxes.** C'est le piège n°1.
+- La room **IDS Fundamentals** tourne en **Snort 3** : config = `snort.lua`, alerte = `-A alert_fast`.
+- La room **Snort Challenge** tourne en **Snort 2** (2.9.7) : config = **ton fichier de règles directement** (`-c local.rules`), alerte = `-A console` ou `-A full`.
+- Erreur vécue : `ERROR: Unknown command line alert option: alert_fast` → j'utilisais la syntaxe Snort 3 dans un environnement Snort 2. Solution : `-A console` (affiche à l'écran) ou `-A full` (écrit dans le fichier).
+
+**1. Se placer dans le BON dossier, éditer le BON fichier.** `-c local.rules` sans chemin = "le `local.rules` du dossier où je suis". Deux erreurs vécues :
+- lancé depuis `~` → `Unable to open rules file "local.rules"` (pas au bon endroit). Réflexe : `cd` dans le dossier de la tâche d'abord, `ls` pour voir `local.rules` **et** le `.pcap` côte à côte. L'invite (`~$` vs `.../TASK-2 (HTTP)$`) te dit toujours où tu es.
+- édité `/etc/snort/rules/local.rules` alors que Snort lisait celui du dossier de la tâche → mes modifs ne servaient à rien. **Le fichier que tu édites et celui que Snort lit doivent être le MÊME.**
+- dossier avec espace/parenthèses : `cd "TASK-2 (HTTP)"` (guillemets) ou la touche Tab.
+
+**2. Toute ligne non-règle DOIT commencer par `#`.** Erreur vécue : la 1re ligne `$Id: local.rules,v ...` avait perdu son `#` → Snort affiche **`0 Snort rules read`** (aucune règle chargée, donc 0 alerte) sans planter franchement. Vérifie au démarrage la ligne **`X Snort rules read`** : si c'est `0`, une ligne parasite casse le fichier.
+
+**3. `->` vs `<>` : le sens de la règle.**
+- `->` = **un seul sens** (gauche = source, droite = destination). `any any -> any 80` ne capture que client→serveur, tu rates la moitié.
+- `<>` = **bidirectionnel** (un côté OU l'autre). `any any <> any 80` capture aller **et** retour. C'est ça qui donne le bon total.
+- Snort n'a **pas** de `<-` : pour l'autre sens, inverse les deux côtés toi-même.
+- Piège vécu : `any 80 -> any 80` = condition quasi impossible (les deux ports à 80) → ~0 paquet.
+
+**4. Lire le NOMBRE de paquets détectés.** Le compte est dans le **résumé de fin** (`Action Stats → Alerts: N`). Piège vécu : `-q` (quiet) **masque ce résumé** → écran vide alors que tout marche. Pour compter : lance **sans `-q`** et lis `Alerts: N`.
+
+**5. Vider le log AVANT chaque run.** Snort **ajoute** au fichier `alert`, il ne l'écrase pas. Si tu ne vides pas, les résultats s'empilent et faussent tout. Réflexe entre deux exercices :
+```
+sudo rm -f /var/log/snort/alert /var/log/snort/snort.log.*
+```
+
+**6. Lire UN paquet précis proprement (la meilleure méthode).** Lis le **pcap brut** (pas le log, qui peut dupliquer les trames), avec l'option `-n` (= "ne lire que les n premiers paquets") + `tail` :
+```
+sudo snort -q -r LE.pcap -n 63 -v | tail -n 5
+```
+`-n 63` s'arrête au paquet 63, `tail` n'affiche que le dernier bloc = pile le paquet 63. Change juste le numéro. `-d` en plus (`-dv`) affiche la **charge utile** (utile pour lire une bannière FTP, un `220`, etc.).
+
+> Piège vécu : lire le fichier `alert` avec `sed -n '63p'` donne la **ligne** 63, pas le **paquet** 63 (un paquet = plusieurs lignes) ; et ce log ne contient que les paquets filtrés par la règle, donc sa numérotation ne correspond pas à celle de la room. La méthode `-n N | tail` lit le vrai pcap dans le bon ordre. `sed` = par ligne ; `awk -v RS= 'NR==N'` = par bloc.
+
+**7. La carte d'un bloc de paquet (toujours la même structure) :**
+```
+05/13-10:17:10.205385 65.208.228.223:80 -> 145.254.160.237:3372   <- ligne 1 : source -> destination (IP:port)
+TCP TTL:47 TOS:0x0 ID:49316 IpLen:20 DgmLen:1420 DF               <- ligne 2 : TTL, ID, taille
+***A**** Seq: 0x114C7C80  Ack: 0x38AFFFF3  Win: 0x1920  TcpLen:20  <- ligne 3 : flags, Seq, Ack
+```
+| Tu cherches | Où | 
+|---|---|
+| IP/port **source** | ligne 1, avant `->` |
+| IP/port **destination** | ligne 1, après `->` |
+| **TTL** | ligne 2, après `TTL:` |
+| **SEQ / ACK** | ligne 3, après `Seq:` / `Ack:` |
+
+> Note : SEQ et ACK peuvent être demandés **en hexa** (ex. `0x38AFFFF3`), la room les accepte tels quels, pas besoin de convertir. Si elle veut du décimal : `printf "%d\n" 0x38AFFFF3`.
+
+**8. Règles à contenu (`content:`) pour le FTP.** On détecte les **codes de réponse du serveur** (qui partent du port 21) :
+
+| But | Code | Règle |
+|---|---|---|
+| Tout le trafic FTP | — | `alert tcp any any <> any 21 (msg:"FTP"; sid:1000001; rev:1;)` |
+| Échec de login | `530` | `alert tcp any 21 -> any any (msg:"FTP Fail"; content:"530"; sid:1000002; rev:1;)` |
+| Login réussi | `230` | `alert tcp any 21 -> any any (msg:"FTP OK"; content:"230"; sid:1000003; rev:1;)` |
+| User OK, mot de passe attendu | `331` | `alert tcp any 21 -> any any (msg:"FTP 331"; content:"331"; sid:1000004; rev:1;)` |
+| Idem pour un user précis | `331`+nom | `alert tcp any 21 -> any any (msg:"FTP admin"; content:"331"; content:"Administrator"; sid:1000005; rev:1;)` |
+
+- `content:"..."` = Snort inspecte **l'intérieur** du paquet et alerte si le texte y est. Deux `content:` = condition **ET** (les deux doivent être présents).
+- Le **nom du service FTP** se lit dans la bannière (code `220`) avec `-dv`. Format type "Microsoft FTP Service" (3 mots).
+
+**9. Format de sid.** Utilise un **sid ≥ 1000000** (les numéros en dessous sont réservés). Un `rev:1;` suffit pour une règle neuve.
 
 > **En entretien :** IDS vs IPS (détecte/alerte vs bloque), HIDS vs NIDS, signature vs anomaly (et pourquoi seul l'anomaly attrape les zero-days), et les 3 modes de Snort.
 
