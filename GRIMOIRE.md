@@ -4,6 +4,14 @@
 > En sécurité on ne mémorise pas tout, on note tout pour y revenir, surtout quand on est bloqué.
 > Ce fichier grandit à chaque room, chaque CTF, chaque galère résolue.
 
+> **📚 Bibliothèque de référence complète : dossier [`grimoire-cyber/`](grimoire-cyber/).**
+> En plus de ce carnet, le repo contient un grimoire structuré et professionnel : **31 thèmes**
+> (Linux, Windows/AD, réseau, crypto, web, défense/blue team, malware, principes, exploits notables)
+> + annexes (MITRE ATT&CK, ports, aide-mémoire Snort) + write-ups de salles, **en français et en anglais**.
+> Point d'entrée : [`grimoire-cyber/fr/INDEX.md`](grimoire-cyber/fr/INDEX.md) (ou `en/INDEX.md`).
+> **Les deux se complètent :** ce fichier = mon carnet perso (mes galères réelles, angle entretien) ;
+> `grimoire-cyber/` = le manuel de référence exhaustif, thème par thème.
+
 ---
 
 ## Mode d'emploi
