@@ -42,7 +42,14 @@ Chaque catégorie regroupe une famille de failles, classée par prévalence et i
 ## 2. Les dix catégories
 
 Voici les grandes catégories (l'intitulé et l'ordre exacts évoluent d'une édition à l'autre ; les
-idées, elles, restent stables) :
+idées, elles, restent stables).
+
+> ⚠️ **Deux éditions coexistent.** Le tableau ci-dessous suit l'**édition 2021**, encore très citée.
+> Le parcours Cyber Security 101 et ses questions utilisent l'**édition 2025** : voir la section
+> **2 bis** juste après, avec la correspondance complète. Dans la suite du chapitre, les numéros
+> (A03 Injection, A05 Mauvaise configuration, A10 SSRF…) sont ceux de 2021.
+
+**Édition 2021 :**
 
 | # | Catégorie | En une phrase | Vu au chapitre |
 |---|---|---|---|
@@ -56,6 +63,51 @@ idées, elles, restent stables) :
 | **A08** | **Défauts d'intégrité des données/logiciels** | Mises à jour ou données non vérifiées | 13 (signatures) |
 | **A09** | **Défaillances de journalisation et d'alerte** | On n'enregistre rien, on ne détecte rien | 02, 25 |
 | **A10** | **SSRF** | On force le serveur à requêter à notre place | 11 |
+
+---
+
+## 2 bis. L'édition 2025 — celle du cours (et des questions THM)
+
+| # 2025 | Catégorie (FR) | Intitulé officiel | Était en 2021 |
+|---|---|---|---|
+| **A01** | Contrôle d'accès défaillant | *Broken Access Control* | A01 (+ absorbe la **SSRF**, ex-A10) |
+| **A02** | Mauvaise configuration de sécurité | *Security Misconfiguration* | A05 ↑ |
+| **A03** | Défaillances de la **chaîne d'approvisionnement logicielle** | *Software Supply Chain Failures* | élargit A06 (composants vulnérables) |
+| **A04** | Défaillances cryptographiques | *Cryptographic Failures* | A02 ↓ |
+| **A05** | Injection | *Injection* | A03 ↓ |
+| **A06** | Conception non sécurisée | *Insecure Design* | A04 ↓ |
+| **A07** | Défaillances d'authentification | *Authentication Failures* | A07 = |
+| **A08** | Défauts d'intégrité des logiciels ou des données | *Software or Data Integrity Failures* | A08 = |
+| **A09** | Défaillances de journalisation et d'**alerte** | *Logging & Alerting Failures* | A09 (le mot *alerting* remplace *monitoring*) |
+| **A10** | Mauvaise gestion des conditions exceptionnelles | *Mishandling of Exceptional Conditions* | **nouvelle** catégorie |
+
+**Ce qui change vraiment en 2025 :**
+
+- **La chaîne d'approvisionnement (A03) monte très haut.** Ce n'est plus seulement « une bibliothèque
+  obsolète » : c'est toute la chaîne qui produit le logiciel — dépendances, dépôts de paquets,
+  outils de build, pipelines CI/CD, mises à jour. Un paquet compromis en amont contamine tous ceux qui
+  l'utilisent en aval (Log4Shell, chapitre 31, en est l'illustration du côté « composant » ; les
+  attaques par paquet piégé ou par mise à jour détournée en sont l'illustration du côté « chaîne »).
+  Défenses : inventaire des dépendances (**SBOM**), épinglage des versions, vérification des
+  signatures, revue des dépendances ajoutées.
+- **La mauvaise configuration (A02) remonte** : identifiants par défaut, pages de debug, en-têtes
+  de sécurité absents, stockage cloud public (chapitre 11).
+- **La SSRF disparaît comme catégorie** et rejoint le contrôle d'accès (A01) : forcer le serveur à
+  requêter pour soi, c'est accéder à ce qui devrait être interdit.
+- **A10 est nouvelle** : une application qui gère mal ses erreurs (message d'erreur trop bavard,
+  exception non rattrapée qui laisse un état incohérent, système qui « échoue ouvert ») offre une
+  porte. C'est le *fail secure* du chapitre 30 et la « préparation aux erreurs » de l'ISO/IEC 19249.
+
+**Les trois salles du cours regroupent les catégories ainsi :**
+
+| Salle | Catégories 2025 couvertes |
+|---|---|
+| *IAAA Failures* | A01 contrôle d'accès, A07 authentification, A09 journalisation et alerte |
+| *Application Design Flaws* | A02 configuration, A03 chaîne d'approvisionnement, A04 cryptographie, A06 conception |
+| *Insecure Data Handling* | A04 cryptographie, A05 injection, A08 intégrité |
+
+> **Piège de réponse THM.** Si on te demande « quelle catégorie OWASP » avec un numéro, vérifie
+> l'édition : en 2021 l'injection est **A03**, en 2025 c'est **A05**. Le parcours utilise 2025.
 
 ---
 

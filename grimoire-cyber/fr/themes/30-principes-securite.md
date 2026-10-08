@@ -136,7 +136,78 @@ l'**accepter** (si faible), ou l'**éviter** (supprimer le service).
 
 ---
 
-## 7. Désobéir (le principe des principes)
+## 7. Modèles de sécurité, triade DAD et ISO/IEC 19249
+
+### La triade DAD — le miroir de la CIA
+
+La CIA décrit ce qu'on **protège** ; la triade **DAD** décrit ce que l'attaquant **cherche à produire**.
+Chaque lettre est l'exact opposé d'une propriété CIA :
+
+| DAD (l'attaque) | Ce que ça veut dire | Propriété CIA violée | Exemple |
+|---|---|---|---|
+| **D**isclosure (divulgation) | L'information sort vers qui ne devait pas la voir | Confidentialité | Fuite d'une base clients |
+| **A**lteration (altération) | L'information est modifiée sans autorisation | Intégrité | Montant d'un virement changé |
+| **D**estruction / Denial (destruction / déni) | L'information ou le service devient inaccessible | Disponibilité | Rançongiciel, DDoS |
+
+> **Le réflexe.** Face à un incident, demande-toi « quelle lettre DAD ? » : la réponse te donne la
+> propriété CIA touchée, donc la famille de défense à mobiliser (chiffrement, hachage/signatures,
+> redondance/sauvegardes).
+
+### Les modèles de sécurité formels
+
+Un **modèle de sécurité** est un ensemble de règles mathématiquement définies qui disent qui peut
+lire ou écrire quoi. Trois classiques, à connaître par leur **objectif** et leur **devise** :
+
+| Modèle | Protège | Devise | L'idée |
+|---|---|---|---|
+| **Bell-LaPadula** | La **confidentialité** | *No read up, no write down* | Un sujet ne lit pas au-dessus de son niveau d'habilitation, et n'écrit pas en dessous (sinon il ferait fuir un secret vers un niveau inférieur). Modèle militaire. |
+| **Biba** | L'**intégrité** | *No read down, no write up* | L'inverse de Bell-LaPadula : on ne se fie pas à une source moins fiable que soi, et on ne pollue pas une donnée plus fiable. |
+| **Clark-Wilson** | L'**intégrité** (monde commercial) | Accès uniquement via des procédures certifiées | Les données contrôlées (**CDI**) ne se modifient que par des **procédures de transformation (TP)** certifiées ; une **procédure de vérification (IVP)** contrôle leur cohérence ; les données non contrôlées s'appellent **UDI**. Repose sur la séparation des tâches. |
+
+> **Moyen mnémotechnique.** Bell-LaPadula = le **secret** (on empêche l'information de *descendre*).
+> Biba = la **fiabilité** (on empêche la saleté de *monter*). Chaque modèle sacrifie l'autre propriété :
+> c'est pourquoi aucun ne suffit seul.
+
+### ISO/IEC 19249 — principes d'architecture et de conception
+
+Cette norme regroupe **cinq principes d'architecture** et **cinq principes de conception** :
+
+| Principes d'architecture | Principes de conception |
+|---|---|
+| **Séparation des domaines** (*domain separation*) : regrouper les composants de même niveau de confiance | **Moindre privilège** (*least privilege*) |
+| **Superposition en couches** (*layering*) : chaque couche a ses propres contrôles | **Réduction de la surface d'attaque** (*attack surface minimisation*) |
+| **Encapsulation** : on n'agit sur un objet que via ses méthodes, jamais directement sur ses données | **Validation centralisée des paramètres** (*centralized parameter validation*) |
+| **Redondance** (*redundancy*) : pas de point unique de défaillance | **Services de sécurité centralisés** (*centralized general security services*) |
+| **Virtualisation** : isoler et cloisonner les environnements | **Préparation aux erreurs et exceptions** (*preparing for error and exception handling*) |
+
+> **Le lien avec tout le grimoire.** La validation centralisée des paramètres est l'antidote direct
+> de l'injection (chapitre 18) ; la préparation aux erreurs est le *fail secure* du tableau précédent ;
+> la redondance défend la disponibilité. La norme ne fait que formaliser ce que les autres chapitres
+> montrent par l'attaque.
+
+### Zero Trust vs « Trust but Verify »
+
+| Approche | Principe | Limite |
+|---|---|---|
+| **Trust but Verify** | On accorde la confiance par défaut, puis on **contrôle après coup** (journaux, audits, alertes) | Le mal est fait avant la vérification |
+| **Zero Trust** | **Aucune confiance implicite** : chaque accès est authentifié et autorisé, à chaque fois (microsegmentation, MFA, vérification continue) | Plus coûteux et plus contraignant à déployer |
+
+### Vulnérabilité, menace, risque — le vocabulaire exact
+
+- **Vulnérabilité** : une **faiblesse** exploitable (un service non corrigé, un mot de passe faible).
+- **Menace** (*threat*) : un **danger potentiel** capable d'exploiter une vulnérabilité (un attaquant,
+  un malware, une erreur humaine).
+- **Risque** : la **probabilité** qu'une menace exploite une vulnérabilité, combinée à l'**impact** si
+  elle y parvient.
+
+> **Analogie.** Une fenêtre cassée est une *vulnérabilité*. Des cambrioleurs dans le quartier sont une
+> *menace*. Le *risque*, c'est la chance qu'ils passent par cette fenêtre multipliée par ce que tu
+> perdrais. Sans menace, une vulnérabilité reste théorique ; sans vulnérabilité, une menace n'a pas de
+> porte d'entrée.
+
+---
+
+## 8. Désobéir (le principe des principes)
 
 Tout le grimoire s'est construit sur une seule idée, que ce chapitre nomme enfin :
 
@@ -169,7 +240,10 @@ Tout le grimoire s'est construit sur une seule idée, que ce chapitre nomme enfi
 4. **Moindre privilège** : n'accorder que le nécessaire — brise les chaînes d'escalade.
 5. **Zero Trust** : ne jamais faire confiance à l'intérieur — la réponse au mouvement latéral.
 6. **Risque = Menace × Vulnérabilité × Impact** : on priorise, on n'élimine pas tout.
-7. Le principe unificateur : **identifier les hypothèses de confiance et les tester** — le réflexe qui
+7. **DAD** (Disclosure, Alteration, Destruction) = le miroir offensif de la CIA ; **Bell-LaPadula**
+   protège le secret, **Biba** et **Clark-Wilson** l'intégrité ; **ISO/IEC 19249** = 5 principes
+   d'architecture + 5 de conception.
+8. Le principe unificateur : **identifier les hypothèses de confiance et les tester** — le réflexe qui
    ne périme jamais.
 
 ---

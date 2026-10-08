@@ -40,6 +40,18 @@ Légende : ✅ écrit · 🚧 en cours · ⬜ à faire
 - ✅ [[annexes/mitre-attack]] — MITRE ATT&CK, MBC, MAEC
 - ✅ [[annexes/snort-aide-memoire]] — Aide-mémoire Snort
 - ✅ [[annexes/ports-et-commandes]] — Ports et commandes essentielles
+- ✅ [[annexes/recherche-informations]] — Recherche d'informations (Search Skills, CVE/NVD, VirusTotal)
+
+## Salles (fiches de navigation)
+
+> **58 fiches de salles** dans `salles/`, une par salle du parcours Cyber Security 101. Chacune donne
+> l'objectif, les notions clés, les outils, le réflexe à retenir, et renvoie vers les chapitres
+> thématiques (aucune duplication, pas de flags ni de réponses de lab). Elles suivent l'ordre du cours ;
+> les thèmes, eux, s'explorent par sujet.
+
+Modules couverts : Introduction · Linux · Windows & AD · Ligne de commande · Réseau · Cloud ·
+Cryptographie · Exploitation · Web · OWASP · Défense / Solutions de sécurité · Malware · Principes.
 
 ---
-**Grimoire complet : 31 chapitres thématiques + 3 annexes, en français et en anglais.**
+**Grimoire complet : 31 chapitres thématiques + 4 annexes + 58 fiches de salles, en français.**
+(La version anglaise couvre les 31 thèmes + annexes ; les fiches de salles EN restent à faire.)
