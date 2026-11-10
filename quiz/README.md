@@ -10,12 +10,14 @@ parcours Cyber Security 101, puis la suite. Pensée pour le téléphone : on l'o
 ## Ajouter des questions
 
 1. Ouvrir le fichier du thème dans `banque/` (ou en créer un et l'ajouter à `MODULES_BANQUE` dans `build.py`).
-2. Ajouter une ligne :
-   - **QCM** : `("web", "La question ?", "La bonne réponse", ["Leurre 1", "Leurre 2", "Leurre 3"], "Explication ou None")`
-   - **Vrai/faux** : `("web", "L'affirmation.", True, "Explication ou None")`
-   - **Table** (dans `pools.py` ou `glossaire.py`) : une ligne `(clé, valeur, explication)` génère une question,
+2. Ajouter une ligne (l'exemple, facultatif, s'affiche en bloc de code sous la réponse ; `\n` pour aller à la ligne) :
+   - **QCM** : `("web", "La question ?", "La bonne réponse", ["Leurre 1", "Leurre 2", "Leurre 3"], "Explication ou None", "exemple de commande")`
+   - **Vrai/faux** : `("web", "L'affirmation.", True, "Explication ou None", "exemple")`
+   - **Table** (`pools_*.py`, `glossaire.py`) : une ligne `(clé, valeur, explication, exemple)` génère une question,
      et sa question inverse si le pool a un modèle `retour`. Les leurres viennent des autres lignes du pool.
-3. Reconstruire : `python build.py` (le script refuse les doublons et les leurres invalides).
+   - Compléments ciblés par salle : `qcm_salles.py`.
+3. Reconstruire : `python build.py`. Le script refuse les doublons, les leurres invalides, et toute salle
+   du parcours qui tomberait sous 6 questions (liste `COUVERTURE` dans `build.py`).
 4. Republier `grimoire-quiz.html` sur le même lien (demander à Yanfil).
 
 Codes de thème : `lin` Linux, `win` Windows & AD, `cli` Ligne de commande, `net` Réseau, `cld` Cloud,
