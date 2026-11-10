@@ -120,6 +120,10 @@ code { font-family: var(--font-mono); font-size: .9em; background: var(--surface
 .feedback.ko strong { color: var(--bad); }
 .feedback p { margin: 0; overflow-wrap: anywhere; }
 .answer { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.feedback, .flipzone { min-width: 0; }
+.ex { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ex small { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.ex pre { margin: 0; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.5; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; overflow-x: auto; max-width: 100%; white-space: pre; }
 .flipzone { min-height: 120px; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
 .strength { display: inline-flex; gap: 2px; align-items: flex-end; vertical-align: middle; }
 .strength i { width: 4px; background: var(--line); border-radius: 1px; }
@@ -491,7 +495,11 @@ code { font-family: var(--font-mono); font-size: .9em; background: var(--surface
     var fb = el("div", { cls: "feedback " + (ok ? "ok" : "ko"), role: "status" }, [el("strong", { text: ok ? "Juste" : "Pas tout à fait" })]);
     if (!ok && rightText != null) fb.appendChild(el("p", null, ["Bonne réponse : ", rich(rightText, "b")]));
     if (it.x) fb.appendChild(rich(it.x, "p"));
+    if (it.e) fb.appendChild(example(it.e));
     container.appendChild(fb);
+  }
+  function example(code) {
+    return el("div", { cls: "ex" }, [el("small", { text: "Exemple" }), el("pre", { text: code })]);
   }
   function finishAnswer(ok, dock) {
     var it = game.cards[game.idx].it;
@@ -531,6 +539,7 @@ code { font-family: var(--font-mono); font-size: .9em; background: var(--surface
     var ans = it.t === "v" ? (it.a ? "Vrai" : "Faux") : it.a;
     zone.appendChild(el("div", { cls: "proposal" }, [el("small", { text: "Réponse" }), rich(ans, "span", "answer")]));
     if (it.x) zone.appendChild(rich(it.x, "p", "hint"));
+    if (it.e) zone.appendChild(example(it.e));
     dock.innerHTML = "";
     dock.appendChild(el("button", { type: "button", cls: "btn ghost", id: "knew-no", on: { click: function () { judge(false, dock); } } }, ["À revoir"]));
     dock.appendChild(el("button", { type: "button", cls: "btn", id: "knew-yes", on: { click: function () { judge(true, dock); } } }, ["Je savais"]));
