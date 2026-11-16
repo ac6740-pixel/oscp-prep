@@ -24,6 +24,7 @@ MODS = {
     "lin": "Linux",
     "win": "Windows & AD",
     "cli": "Ligne de commande",
+    "py": "Python",
     "net": "Réseau",
     "cld": "Cloud",
     "cry": "Cryptographie",
@@ -49,7 +50,15 @@ MODULES_BANQUE = [
     "banque.qcm_defense",
     "banque.qcm_salles",
     "banque.vf",
+    "banque.python_bases",
+    "banque.pools_calcul",
+    "banque.qcm_scenarios",
+    "banque.qcm_web_jr",
+    "banque.qcm_plus",
 ]
+
+# Compléments d'explication appliqués aux lignes qui n'en ont pas.
+MODULES_EXPLICATIONS = ["banque.explications", "banque.explications_outils"]
 
 # Chaque salle de Cyber Security 101 et les mots qui signalent ses questions (insensible à la casse).
 SEUIL = 6
@@ -112,6 +121,7 @@ COUVERTURE = [
     ("OWASP Top 10 2025 : IAAA Failures", ["contrôle d'accès", "iaaa", "authentification"]),
     ("OWASP Top 10 2025 : Application Design Flaws", ["mauvaise configuration", "chaîne d'approvisionnement", "conception non sécurisée"]),
     ("OWASP Top 10 2025 : Insecure Data Handling", ["injection", "cryptographiques", "intégrité"]),
+    ("Python Basics", ["python"]),
     ("Training Impact on Teams", ["formation", "sensibilisation", "simulation d'hameçonnage"]),
 ]
 
@@ -145,6 +155,13 @@ def ajoute(mod, typ, q, a, w=None, p=None, x=None, e=None):
     items.append(it)
 
 
+EXPL, EXPL_QCM = {}, {}
+for nom in MODULES_EXPLICATIONS:
+    m = importlib.import_module(nom)
+    EXPL.update(getattr(m, "EXPL", {}))
+    EXPL_QCM.update(getattr(m, "EXPL_QCM", {}))
+utilisees = set()
+
 vus = set()
 for nom in MODULES_BANQUE:
     m = importlib.import_module(nom)
@@ -158,6 +175,9 @@ for nom in MODULES_BANQUE:
         if len(w) != 3 or len(set(w)) != 3 or a in w:
             erreurs.append(f"leurres invalides : {q[:60]}")
             continue
+        if not x and q in EXPL_QCM:
+            x = EXPL_QCM[q]
+            utilisees.add(q)
         ajoute(mod, "q", q, a, w=list(w), x=x, e=e)
     for row in getattr(m, "VF", []):
         mod, s, v, x = row[:4]
@@ -181,9 +201,20 @@ for nom in MODULES_BANQUE:
                     mod = extra
                 elif extra:
                     e = extra
+            if not x and (pool["nom"], k) in EXPL:
+                x = EXPL[(pool["nom"], k)]
+                utilisees.add((pool["nom"], k))
             ajoute(mod, "q", pool["aller"].format(k=k, v=v), v, p=pool["nom"] + ":a", x=x, e=e)
             if pool.get("retour"):
                 ajoute(mod, "q", pool["retour"].format(k=k, v=v), k, p=pool["nom"] + ":r", x=x, e=e)
+
+# Toute question doit avoir une explication ; tout complément doit servir.
+for it in items:
+    if not it.get("x"):
+        erreurs.append(f"sans explication : {str(it['q'])[:70]}")
+for cle in list(EXPL) + list(EXPL_QCM):
+    if cle not in utilisees:
+        erreurs.append(f"complément d'explication inutilisé : {cle}")
 
 # Contrôle de couverture salle par salle.
 textes = [" ".join(str(it.get(c, "")) for c in ("q", "a", "x", "e")).lower() for it in items]

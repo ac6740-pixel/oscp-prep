@@ -16,11 +16,12 @@ parcours Cyber Security 101, puis la suite. Pensée pour le téléphone : on l'o
    - **Table** (`pools_*.py`, `glossaire.py`) : une ligne `(clé, valeur, explication, exemple)` génère une question,
      et sa question inverse si le pool a un modèle `retour`. Les leurres viennent des autres lignes du pool.
    - Compléments ciblés par salle : `qcm_salles.py`.
-3. Reconstruire : `python build.py`. Le script refuse les doublons, les leurres invalides, et toute salle
-   du parcours qui tomberait sous 6 questions (liste `COUVERTURE` dans `build.py`).
+3. Reconstruire : `python build.py`. Le script refuse les doublons, les leurres invalides, **toute question
+   sans explication**, et toute salle du parcours qui tomberait sous 6 questions (liste `COUVERTURE`).
+   Une ligne de table peut recevoir son explication à part, dans `explications.py` ou `explications_outils.py`.
 4. Republier `grimoire-quiz.html` sur le même lien (demander à Yanfil).
 
-Codes de thème : `lin` Linux, `win` Windows & AD, `cli` Ligne de commande, `net` Réseau, `cld` Cloud,
+Codes de thème : `lin` Linux, `win` Windows & AD, `cli` Ligne de commande, `py` Python, `net` Réseau, `cld` Cloud,
 `cry` Cryptographie, `exp` Exploitation, `web` Web, `owa` OWASP, `def` Défense & SOC,
 `sol` Pare-feu/IDS/scans, `mal` Malware, `pri` Principes.
 
